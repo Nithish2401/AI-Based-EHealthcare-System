@@ -1,0 +1,530 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home | AI Healthcare{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* HERO SECTION */
+
+.home-hero {
+    background: linear-gradient(120deg, #0b2948, #145da0, #16a6a1);
+    border-radius: 22px;
+    padding: 65px 45px;
+    color: white;
+    overflow: hidden;
+    position: relative;
+}
+
+.home-hero h1 {
+    color: white;
+    font-size: 43px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.home-hero p {
+    color: rgba(255,255,255,0.9);
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.hero-label {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    padding: 8px 15px;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 18px;
+}
+
+.hero-image {
+    max-width: 330px;
+    width: 100%;
+    filter: drop-shadow(0 12px 20px rgba(0,0,0,0.15));
+}
+
+/* SECTION HEADINGS */
+
+.section-heading {
+    font-size: 28px;
+    font-weight: 800;
+    color: #23364d;
+}
+
+.section-description {
+    color: #718096;
+    font-size: 14px;
+}
+
+/* SERVICE CARDS */
+
+.service-card {
+    height: 100%;
+    padding: 28px 22px;
+    border: 1px solid #e6edf4;
+    border-radius: 16px;
+    background: white;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 18px rgba(35,54,77,0.04);
+}
+
+.service-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 12px 28px rgba(35,54,77,0.10);
+}
+
+.service-icon {
+    width: 65px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    font-size: 29px;
+    margin-bottom: 20px;
+}
+
+.icon-blue {
+    background: #e8f3ff;
+    color: #145da0;
+}
+
+.icon-green {
+    background: #e4f8f2;
+    color: #16a6a1;
+}
+
+.icon-purple {
+    background: #f0eaff;
+    color: #7952b3;
+}
+
+.icon-orange {
+    background: #fff1e5;
+    color: #ed8b35;
+}
+
+.service-card h5 {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.service-card p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #718096;
+    margin-bottom: 0;
+}
+
+/* STATISTICS */
+
+.stats-section {
+    background: white;
+    border-radius: 18px;
+    padding: 28px 15px;
+    border: 1px solid #e6edf4;
+}
+
+.stat-item {
+    text-align: center;
+    padding: 12px;
+}
+
+.stat-item h2 {
+    font-size: 29px;
+    font-weight: 800;
+    color: #145da0;
+}
+
+.stat-item p {
+    color: #718096;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+}
+
+/* LOGIN CARDS */
+
+.access-card {
+    border: 1px solid #e6edf4;
+    border-radius: 16px;
+    padding: 25px 18px;
+    background: white;
+    height: 100%;
+    transition: 0.3s;
+}
+
+.access-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(35,54,77,0.08);
+}
+
+.access-card i {
+    font-size: 32px;
+    color: #145da0;
+}
+
+.access-card h5 {
+    margin-top: 14px;
+    font-weight: 700;
+}
+
+.access-card p {
+    color: #718096;
+    font-size: 13px;
+}
+
+/* CALL TO ACTION */
+
+.cta-section {
+    background: linear-gradient(110deg, #145da0, #16a6a1);
+    border-radius: 18px;
+    padding: 40px 20px;
+    color: white;
+}
+
+.cta-section h3 {
+    color: white;
+    font-weight: 800;
+}
+
+.cta-section p {
+    color: rgba(255,255,255,0.9);
+}
+
+@media(max-width:768px) {
+
+    .home-hero {
+        padding: 40px 22px;
+        text-align: center;
+    }
+
+    .home-hero h1 {
+        font-size: 31px;
+    }
+
+    .hero-image {
+        max-width: 230px;
+        margin-top: 30px;
+    }
+
+    .section-heading {
+        font-size: 23px;
+    }
+
+}
+
+</style>
+
+
+<!-- HERO SECTION -->
+
+<section class="home-hero">
+
+    <div class="row align-items-center">
+
+        <div class="col-lg-7">
+
+            <span class="hero-label">
+                <i class="bi bi-heart-pulse-fill me-2"></i>
+                Smart Healthcare Technology
+            </span>
+
+            <h1>
+                AI Healthcare<br>
+                Management System
+            </h1>
+
+            <p class="mt-3">
+                Experience smarter healthcare with AI-powered disease prediction,
+                online doctor appointments, digital prescriptions and secure
+                medical records — all in one platform.
+            </p>
+
+            <div class="mt-4">
+
+                <a href="/register" class="btn btn-light btn-lg me-2 mb-2">
+                    <i class="bi bi-person-plus me-2"></i>
+                    Get Started
+                </a>
+
+                <a href="/about" class="btn btn-outline-light btn-lg mb-2">
+                    Learn More
+                    <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+
+            </div>
+
+            <div class="mt-4 small">
+                <i class="bi bi-shield-check me-2"></i>
+                Secure and convenient healthcare management
+            </div>
+
+        </div>
+
+        <div class="col-lg-5 text-center">
+
+            <img
+                src="https://cdn-icons-png.flaticon.com/512/3774/3774299.png"
+                alt="Healthcare medical illustration"
+                class="hero-image">
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- SERVICES SECTION -->
+
+<section class="mt-5 pt-3">
+
+    <div class="text-center mb-4">
+
+        <h2 class="section-heading">
+            Our Healthcare Services
+        </h2>
+
+        <p class="section-description">
+            Technology-driven services designed to make healthcare easier.
+        </p>
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-6 col-lg-3">
+
+            <div class="service-card">
+
+                <div class="service-icon icon-blue">
+                    <i class="bi bi-activity"></i>
+                </div>
+
+                <h5>AI Disease Prediction</h5>
+
+                <p>
+                    Machine learning-based diabetes prediction to support
+                    preliminary health assessment.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-6 col-lg-3">
+
+            <div class="service-card">
+
+                <div class="service-icon icon-green">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+
+                <h5>Doctor Consultation</h5>
+
+                <p>
+                    Access doctor services and manage your healthcare
+                    appointments conveniently.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-6 col-lg-3">
+
+            <div class="service-card">
+
+                <div class="service-icon icon-purple">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+
+                <h5>Online Appointments</h5>
+
+                <p>
+                    Book appointments online and track your appointment
+                    status easily.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-6 col-lg-3">
+
+            <div class="service-card">
+
+                <div class="service-icon icon-orange">
+                    <i class="bi bi-file-earmark-medical"></i>
+                </div>
+
+                <h5>Digital Prescriptions</h5>
+
+                <p>
+                    View and download digital prescriptions and
+                    medical reports in PDF format.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- STATISTICS SECTION -->
+
+<section class="mt-5">
+
+    <div class="stats-section">
+
+        <div class="row g-3">
+
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <h2>24/7</h2>
+                    <p>Platform Access</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <h2>AI</h2>
+                    <p>ML Prediction</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <h2>PDF</h2>
+                    <p>Digital Reports</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <h2>Secure</h2>
+                    <p>Patient Records</p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- USER ACCESS SECTION -->
+
+<section class="mt-5">
+
+    <div class="text-center mb-4">
+
+        <h2 class="section-heading">
+            Access Your Account
+        </h2>
+
+        <p class="section-description">
+            Choose your account type to continue.
+        </p>
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+
+            <div class="access-card text-center">
+
+                <i class="bi bi-person-circle"></i>
+
+                <h5>Patient Portal</h5>
+
+                <p>
+                    Access your dashboard, appointments and medical records.
+                </p>
+
+                <a href="/login" class="btn btn-primary w-100">
+                    Patient Login
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="access-card text-center">
+
+                <i class="bi bi-hospital"></i>
+
+                <h5>Doctor Portal</h5>
+
+                <p>
+                    Manage appointments, view patient details and prescriptions.
+                </p>
+
+                <a href="/doctor_login" class="btn btn-success w-100">
+                    Doctor Login
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-md-4">
+
+            <div class="access-card text-center">
+
+                <i class="bi bi-person-plus"></i>
+
+                <h5>New Patient</h5>
+
+                <p>
+                    Create your account to access healthcare services.
+                </p>
+
+                <a href="/register" class="btn btn-primary w-100">
+                    Register Now
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- CALL TO ACTION -->
+
+<section class="cta-section text-center mt-5 mb-3">
+
+    <h3>Take a Step Towards Smarter Healthcare</h3>
+
+    <p class="mt-2">
+        Register today and manage your healthcare journey digitally.
+    </p>
+
+    <a href="/register" class="btn btn-light btn-lg mt-2">
+        Create Your Account
+        <i class="bi bi-arrow-right ms-2"></i>
+    </a>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,416 @@
+
+{% extends "base.html" %}
+
+{% block title %}Patient Registration | AI Healthcare{% endblock %}
+
+{% block content %}
+
+<style>
+
+.patient-register-wrapper {
+    max-width: 1000px;
+    margin: 35px auto;
+    background: white;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 10px 35px rgba(35,54,77,0.09);
+}
+
+.register-sidebar {
+    background: linear-gradient(145deg, #0b2948, #145da0, #16a6a1);
+    color: white;
+    padding: 45px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.register-sidebar h3 {
+    color: white;
+    font-weight: 800;
+    font-size: 27px;
+}
+
+.register-sidebar p {
+    color: rgba(255,255,255,0.88);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.register-art {
+    text-align: center;
+    font-size: 100px;
+    margin: 30px 0;
+}
+
+.register-content {
+    padding: 40px 45px;
+}
+
+.register-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #23364d;
+}
+
+.register-subtitle {
+    color: #718096;
+    font-size: 13px;
+    margin-bottom: 28px;
+}
+
+.register-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #23364d;
+    margin-bottom: 7px;
+}
+
+.register-input {
+    padding: 11px 13px;
+    border: 1px solid #dce5ef;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.register-input:focus {
+    border-color: #16a6a1;
+    box-shadow: 0 0 0 3px rgba(22,166,161,0.12);
+}
+
+.register-button {
+    background: linear-gradient(110deg, #145da0, #16a6a1);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 13px;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.register-button:hover {
+    color: white;
+    opacity: 0.9;
+    transform: translateY(-2px);
+}
+
+.register-footer {
+    color: #718096;
+    font-size: 13px;
+}
+
+.register-footer a {
+    color: #145da0;
+    font-weight: 700;
+}
+
+.register-password-wrapper {
+    position: relative;
+}
+
+.register-password-wrapper input {
+    padding-right: 45px;
+}
+
+.register-password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #718096;
+    cursor: pointer;
+}
+
+@media(max-width:767px) {
+
+    .register-sidebar {
+        padding: 30px 20px;
+        text-align: center;
+    }
+
+    .register-art {
+        font-size: 65px;
+        margin: 15px 0;
+    }
+
+    .register-content {
+        padding: 30px 22px;
+    }
+
+}
+
+</style>
+
+
+<div class="patient-register-wrapper">
+
+    <div class="row g-0">
+
+        <!-- LEFT SIDE -->
+
+        <div class="col-md-4">
+
+            <div class="register-sidebar h-100">
+
+                <i class="bi bi-heart-pulse-fill fs-2"></i>
+
+                <h3 class="mt-4">
+                    Join Our Healthcare Platform
+                </h3>
+
+                <p class="mt-3">
+                    Create your patient account and take control
+                    of your healthcare journey with smart digital
+                    healthcare services.
+                </p>
+
+                <div class="register-art">
+                    <i class="bi bi-person-hearts"></i>
+                </div>
+
+                <p class="text-center mb-0">
+                    <i class="bi bi-shield-check me-2"></i>
+                    Your healthcare journey starts here.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT SIDE -->
+
+        <div class="col-md-8">
+
+            <div class="register-content">
+
+                <h2 class="register-title">
+                    Patient Registration
+                </h2>
+
+                <p class="register-subtitle">
+                    Fill in your details to create your account.
+                </p>
+
+
+                <!-- REGISTRATION FORM -->
+
+                <form method="POST" action="/patient_register">
+
+                    <div class="row g-3">
+
+                        <!-- FULL NAME -->
+
+                        <div class="col-md-6">
+
+                            <label class="register-label">
+                                Full Name
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control register-input"
+                                name="full_name"
+                                placeholder="Enter your full name"
+                                autocomplete="name"
+                                required>
+
+                        </div>
+
+
+                        <!-- EMAIL -->
+
+                        <div class="col-md-6">
+
+                            <label class="register-label">
+                                Email Address
+                            </label>
+
+                            <input
+                                type="email"
+                                class="form-control register-input"
+                                name="email"
+                                placeholder="Enter your email"
+                                autocomplete="email"
+                                required>
+
+                        </div>
+
+
+                        <!-- PHONE -->
+
+                        <div class="col-md-6">
+
+                            <label class="register-label">
+                                Phone Number
+                            </label>
+
+                            <input
+                                type="tel"
+                                class="form-control register-input"
+                                name="phone"
+                                placeholder="Enter your phone number"
+                                autocomplete="tel"
+                                required>
+
+                        </div>
+
+
+                        <!-- PASSWORD -->
+
+                        <div class="col-md-6">
+
+                            <label class="register-label">
+                                Password
+                            </label>
+
+                            <div class="register-password-wrapper">
+
+                                <input
+                                    type="password"
+                                    class="form-control register-input"
+                                    name="password"
+                                    id="registerPassword"
+                                    placeholder="Create a password"
+                                    autocomplete="new-password"
+                                    required>
+
+                                <button
+                                    type="button"
+                                    class="register-password-toggle"
+                                    onclick="toggleRegisterPassword()"
+                                    aria-label="Show or hide password">
+
+                                    <i class="bi bi-eye" id="registerPasswordIcon"></i>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- AGE -->
+
+                        <div class="col-md-6">
+
+                            <label class="register-label">
+                                Age
+                            </label>
+
+                            <input
+                                type="number"
+                                class="form-control register-input"
+                                name="age"
+                                placeholder="Enter your age"
+                                min="1"
+                                max="120"
+                                required>
+
+                        </div>
+
+
+                        <!-- GENDER -->
+
+                        <div class="col-md-6">
+
+                            <label class="register-label">
+                                Gender
+                            </label>
+
+                            <select
+                                class="form-select register-input"
+                                name="gender"
+                                required>
+
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <!-- ADDRESS -->
+
+                        <div class="col-12">
+
+                            <label class="register-label">
+                                Address
+                            </label>
+
+                            <textarea
+                                class="form-control register-input"
+                                name="address"
+                                rows="3"
+                                placeholder="Enter your address"></textarea>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- SUBMIT BUTTON -->
+
+                    <button type="submit"
+                            class="btn register-button w-100 mt-4">
+
+                        <i class="bi bi-person-plus me-2"></i>
+                        Create Patient Account
+
+                    </button>
+
+                </form>
+
+
+                <!-- LOGIN LINK -->
+
+                <div class="text-center mt-4 register-footer">
+
+                    Already have an account?
+
+                    <a href="/login">
+                        Login Here
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function toggleRegisterPassword() {
+
+    const password = document.getElementById("registerPassword");
+    const icon = document.getElementById("registerPasswordIcon");
+
+    if (password.type === "password") {
+
+        password.type = "text";
+        icon.classList.remove("bi-eye");
+        icon.classList.add("bi-eye-slash");
+
+    } else {
+
+        password.type = "password";
+        icon.classList.remove("bi-eye-slash");
+        icon.classList.add("bi-eye");
+
+    }
+
+}
+
+</script>
+
+{% endblock %}

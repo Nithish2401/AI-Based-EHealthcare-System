@@ -1,0 +1,874 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | AI Healthcare{% endblock %}
+
+{% block content %}
+
+<style>
+    .admin-welcome {
+        background: linear-gradient(120deg, #0b3c70, #145da0, #16a6a1);
+        color: white;
+        padding: 35px;
+        border-radius: 20px;
+        margin-bottom: 30px;
+    }
+
+    .admin-welcome h2 {
+        font-weight: 750;
+    }
+
+    .admin-welcome-icon {
+        font-size: 75px;
+        text-align: center;
+    }
+
+    .section-heading {
+        color: #0b3c70;
+        font-weight: 700;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e8eef5;
+        border-radius: 17px;
+        padding: 22px;
+        height: 100%;
+        box-shadow: 0 5px 18px rgba(15, 55, 90, 0.06);
+        transition: 0.25s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px rgba(15, 55, 90, 0.12);
+    }
+
+    .stat-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 25px;
+        margin-bottom: 15px;
+    }
+
+    .icon-blue {
+        background: #e8f2ff;
+        color: #145da0;
+    }
+
+    .icon-green {
+        background: #e5f8f2;
+        color: #139b78;
+    }
+
+    .icon-orange {
+        background: #fff2df;
+        color: #df8a19;
+    }
+
+    .icon-purple {
+        background: #f0eaff;
+        color: #7952c8;
+    }
+
+    .icon-red {
+        background: #ffebed;
+        color: #dc5260;
+    }
+
+    .icon-teal {
+        background: #e1f7f7;
+        color: #149b9b;
+    }
+
+    .stat-card h3 {
+        color: #173b5e;
+        font-size: 29px;
+        font-weight: 750;
+        margin-bottom: 5px;
+    }
+
+    .stat-card p {
+        color: #718096;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+
+    .admin-panel {
+        background: white;
+        border: 1px solid #e8eef5;
+        border-radius: 18px;
+        padding: 25px;
+        margin-bottom: 28px;
+        box-shadow: 0 5px 18px rgba(15, 55, 90, 0.06);
+    }
+
+    .table {
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        background: #eaf3fc;
+        color: #17466e;
+        font-weight: 650;
+        white-space: nowrap;
+        padding: 14px;
+        border-bottom: none;
+    }
+
+    .table tbody td {
+        padding: 13px;
+        vertical-align: middle;
+        color: #43566b;
+    }
+
+    .table tbody tr:hover {
+        background: #f7fbff;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .status-pending {
+        background: #fff2d8;
+        color: #946200;
+    }
+
+    .status-approved {
+        background: #e2f7ec;
+        color: #137547;
+    }
+
+    .status-rejected {
+        background: #ffebed;
+        color: #c03948;
+    }
+
+    .admin-action-form {
+        display: inline-block;
+        margin: 2px;
+    }
+
+    .admin-action-form .btn {
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    .tab-buttons {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid #e5eaf0;
+        margin-bottom: 20px;
+    }
+
+    .tab-button {
+        background: transparent;
+        border: none;
+        padding: 12px 17px;
+        color: #718096;
+        font-weight: 650;
+        border-bottom: 3px solid transparent;
+        cursor: pointer;
+    }
+
+    .tab-button.active {
+        color: #145da0;
+        border-bottom-color: #145da0;
+    }
+
+    .tab-content {
+        display: none;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    .management-card {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 20px;
+        height: 100%;
+        border: 1px solid #e5edf5;
+        border-radius: 15px;
+        background: #f8fbff;
+        color: #17466e;
+        text-decoration: none;
+        transition: 0.25s;
+    }
+
+    .management-card:hover {
+        background: #eaf4ff;
+        border-color: #b8d9ed;
+        transform: translateY(-4px);
+        color: #145da0;
+    }
+
+    .management-icon {
+        width: 48px;
+        height: 48px;
+        min-width: 48px;
+        border-radius: 13px;
+        background: #e1efff;
+        color: #145da0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+    }
+
+    .management-card h6 {
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+
+    .management-card p {
+        font-size: 12px;
+        color: #718096;
+        margin-bottom: 0;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 35px 15px !important;
+        color: #718096;
+    }
+
+    @media (max-width: 767px) {
+        .admin-welcome {
+            padding: 25px 18px;
+            text-align: center;
+        }
+
+        .admin-welcome-icon {
+            font-size: 55px;
+            margin-top: 15px;
+        }
+
+        .admin-panel {
+            padding: 16px;
+        }
+    }
+</style>
+
+<div class="container py-4 mb-5">
+
+    <!-- Welcome Section -->
+    <div class="admin-welcome">
+
+        <div class="row align-items-center">
+
+            <div class="col-md-8">
+
+                <span class="badge bg-light text-primary mb-3 px-3 py-2">
+                    <i class="bi bi-shield-check me-1"></i>
+                    Administration Portal
+                </span>
+
+                <h2>
+                    <i class="bi bi-speedometer2 me-2"></i>
+                    Welcome, Administrator
+                </h2>
+
+                <p class="mb-0">
+                    Manage patients, doctors, appointments and healthcare
+                    records from your administration dashboard.
+                </p>
+
+            </div>
+
+            <div class="col-md-4">
+                <div class="admin-welcome-icon">
+                    <i class="bi bi-person-gear"></i>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Statistics -->
+    <h4 class="section-heading mb-4">
+        <i class="bi bi-bar-chart-fill me-2"></i>
+        System Overview
+    </h4>
+
+    <div class="row g-4 mb-5">
+
+        <!-- Total Patients -->
+        <div class="col-lg-4 col-md-6">
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-blue">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+
+                <h3>{{ total_patients }}</h3>
+                <p>Total Patients</p>
+
+            </div>
+
+        </div>
+
+        <!-- Total Doctors -->
+        <div class="col-lg-4 col-md-6">
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-green">
+                    <i class="bi bi-person-badge-fill"></i>
+                </div>
+
+                <h3>{{ total_doctors }}</h3>
+                <p>Total Doctors</p>
+
+            </div>
+
+        </div>
+
+        <!-- Total Appointments -->
+        <div class="col-lg-4 col-md-6">
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-orange">
+                    <i class="bi bi-calendar-check-fill"></i>
+                </div>
+
+                <h3>{{ total_appointments }}</h3>
+                <p>Total Appointments</p>
+
+            </div>
+
+        </div>
+
+        <!-- AI Predictions -->
+        <div class="col-lg-4 col-md-6">
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-purple">
+                    <i class="bi bi-activity"></i>
+                </div>
+
+                <h3>{{ total_predictions }}</h3>
+                <p>AI Predictions</p>
+
+            </div>
+
+        </div>
+
+        <!-- Total Prescriptions -->
+        <div class="col-lg-4 col-md-6">
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-teal">
+                    <i class="bi bi-capsule"></i>
+                </div>
+
+                <h3>{{ total_prescriptions }}</h3>
+                <p>Total Prescriptions</p>
+
+            </div>
+
+        </div>
+
+        <!-- Pending Doctors -->
+        <div class="col-lg-4 col-md-6">
+
+            <div class="stat-card">
+
+                <div class="stat-icon icon-red">
+                    <i class="bi bi-person-exclamation"></i>
+                </div>
+
+                <h3>{{ pending_doctors|length }}</h3>
+                <p>Pending Doctor Approvals</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Pending Doctor Approvals -->
+    <div class="admin-panel">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+
+            <div>
+                <h4 class="section-heading mb-1">
+                    <i class="bi bi-person-check-fill me-2"></i>
+                    Pending Doctor Approvals
+                </h4>
+
+                <p class="text-muted small mb-0">
+                    Review and approve new doctor registrations.
+                </p>
+            </div>
+
+            <span class="badge bg-warning text-dark rounded-pill px-3 py-2">
+                {{ pending_doctors|length }} Pending
+            </span>
+
+        </div>
+
+        {% if pending_doctors %}
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Doctor Name</th>
+                        <th>Specialization</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for doctor in pending_doctors %}
+
+                    <tr>
+
+                        <td class="fw-semibold">
+                            #{{ doctor.doctor_id }}
+                        </td>
+
+                        <td>
+                            <i class="bi bi-person-circle text-primary me-1"></i>
+                            {{ doctor.doctor_name }}
+                        </td>
+
+                        <td>{{ doctor.specialization }}</td>
+
+                        <td>{{ doctor.email }}</td>
+
+                        <td>{{ doctor.phone }}</td>
+
+                        <td>
+
+                            <form method="POST"
+                                  action="{{ url_for('approve_doctor', id=doctor.doctor_id) }}"
+                                  class="admin-action-form">
+
+                                <button type="submit" class="btn btn-success btn-sm">
+
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Approve
+
+                                </button>
+
+                            </form>
+
+                            <form method="POST"
+                                  action="{{ url_for('reject_doctor', id=doctor.doctor_id) }}"
+                                  class="admin-action-form"
+                                  onsubmit="return confirm('Are you sure you want to reject this doctor?');">
+
+                                <button type="submit" class="btn btn-danger btn-sm">
+
+                                    <i class="bi bi-x-circle me-1"></i>
+                                    Reject
+
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+
+            <i class="bi bi-check-circle-fill text-success display-4"></i>
+
+            <h5 class="mt-3">All Caught Up!</h5>
+
+            <p class="mb-0">
+                There are no pending doctor registrations.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Doctor Management -->
+    <div class="admin-panel">
+
+        <div class="mb-4">
+
+            <h4 class="section-heading mb-1">
+                <i class="bi bi-person-lines-fill me-2"></i>
+                Doctor Management
+            </h4>
+
+            <p class="text-muted small mb-0">
+                View registered doctors and manage rejected applications.
+            </p>
+
+        </div>
+
+        <!-- Tabs -->
+        <div class="tab-buttons">
+
+            <button type="button"
+                    class="tab-button active"
+                    onclick="showDoctorTab('allDoctors', this)">
+
+                <i class="bi bi-people me-1"></i>
+                All Doctors ({{ all_doctors|length }})
+
+            </button>
+
+            <button type="button"
+                    class="tab-button"
+                    onclick="showDoctorTab('rejectedDoctors', this)">
+
+                <i class="bi bi-person-x me-1"></i>
+                Rejected Doctors ({{ rejected_doctors|length }})
+
+            </button>
+
+        </div>
+
+        <!-- All Doctors Tab -->
+        <div id="allDoctors" class="tab-content active">
+
+            {% if all_doctors %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Doctor Name</th>
+                            <th>Specialization</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for doctor in all_doctors %}
+
+                        <tr>
+
+                            <td class="fw-semibold">
+                                #{{ doctor.doctor_id }}
+                            </td>
+
+                            <td>{{ doctor.doctor_name }}</td>
+
+                            <td>{{ doctor.specialization }}</td>
+
+                            <td>{{ doctor.email }}</td>
+
+                            <td>{{ doctor.phone }}</td>
+
+                            <td>
+
+                                {% if doctor.status == "Pending" %}
+
+                                    <span class="status-badge status-pending">
+                                        {{ doctor.status }}
+                                    </span>
+
+                                {% elif doctor.status == "Approved" %}
+
+                                    <span class="status-badge status-approved">
+                                        {{ doctor.status }}
+                                    </span>
+
+                                {% elif doctor.status == "Rejected" %}
+
+                                    <span class="status-badge status-rejected">
+                                        {{ doctor.status }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-badge bg-info-subtle text-info">
+                                        {{ doctor.status }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-state">
+
+                <i class="bi bi-people display-4"></i>
+
+                <p class="mt-3 mb-0">
+                    No doctors registered yet.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Rejected Doctors Tab -->
+        <div id="rejectedDoctors" class="tab-content">
+
+            {% if rejected_doctors %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Doctor Name</th>
+                            <th>Specialization</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for doctor in rejected_doctors %}
+
+                        <tr>
+
+                            <td class="fw-semibold">
+                                #{{ doctor.doctor_id }}
+                            </td>
+
+                            <td>{{ doctor.doctor_name }}</td>
+
+                            <td>{{ doctor.specialization }}</td>
+
+                            <td>{{ doctor.email }}</td>
+
+                            <td>{{ doctor.phone }}</td>
+
+                            <td>
+                                <span class="status-badge status-rejected">
+                                    {{ doctor.status }}
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <form method="POST"
+                                      action="{{ url_for('approve_doctor', id=doctor.doctor_id) }}"
+                                      onsubmit="return confirm('Are you sure you want to approve this doctor again?');">
+
+                                    <button type="submit" class="btn btn-success btn-sm">
+
+                                        <i class="bi bi-arrow-repeat me-1"></i>
+                                        Re-Approve
+
+                                    </button>
+
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-state">
+
+                <i class="bi bi-person-check display-4"></i>
+
+                <p class="mt-3 mb-0">
+                    No rejected doctor registrations.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <!-- Management Sections -->
+    <div class="admin-panel">
+
+        <h4 class="section-heading mb-2">
+            <i class="bi bi-grid-fill me-2"></i>
+            Management Sections
+        </h4>
+
+        <p class="text-muted small mb-4">
+            Access and manage different sections of the healthcare system.
+        </p>
+
+        <div class="row g-3">
+
+            <!-- Patients -->
+            <div class="col-lg-3 col-md-6">
+
+                <a href="{{ url_for('all_patients') }}"
+                   class="management-card">
+
+                    <div class="management-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+
+                    <div>
+                        <h6>All Patients</h6>
+                        <p>Manage patient records</p>
+                    </div>
+
+                </a>
+
+            </div>
+
+            <!-- Doctors -->
+            <div class="col-lg-3 col-md-6">
+
+                <a href="{{ url_for('all_doctors') }}"
+                   class="management-card">
+
+                    <div class="management-icon">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+
+                    <div>
+                        <h6>All Doctors</h6>
+                        <p>View doctor information</p>
+                    </div>
+
+                </a>
+
+            </div>
+
+            <!-- Appointments -->
+            <div class="col-lg-3 col-md-6">
+
+                <a href="{{ url_for('all_appointments') }}"
+                   class="management-card">
+
+                    <div class="management-icon">
+                        <i class="bi bi-calendar-check-fill"></i>
+                    </div>
+
+                    <div>
+                        <h6>Appointments</h6>
+                        <p>Manage appointments</p>
+                    </div>
+
+                </a>
+
+            </div>
+
+            <!-- Prescriptions -->
+            <div class="col-lg-3 col-md-6">
+
+                <a href="{{ url_for('all_prescriptions') }}"
+                   class="management-card">
+
+                    <div class="management-icon">
+                        <i class="bi bi-file-earmark-medical-fill"></i>
+                    </div>
+
+                    <div>
+                        <h6>Prescriptions</h6>
+                        <p>View prescription records</p>
+                    </div>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Logout -->
+    <div class="text-end mt-4">
+
+        <a href="{{ url_for('logout') }}"
+           class="btn btn-outline-danger px-4">
+
+            <i class="bi bi-box-arrow-right me-2"></i>
+            Logout
+
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+function showDoctorTab(tabId, button) {
+
+    document.querySelectorAll(".tab-content").forEach(function(tab) {
+        tab.classList.remove("active");
+    });
+
+    document.querySelectorAll(".tab-button").forEach(function(btn) {
+        btn.classList.remove("active");
+    });
+
+    document.getElementById(tabId).classList.add("active");
+
+    button.classList.add("active");
+}
+</script>
+
+{% endblock %}

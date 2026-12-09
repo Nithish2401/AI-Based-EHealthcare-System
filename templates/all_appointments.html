@@ -1,0 +1,253 @@
+ 
+{% extends "base.html" %}
+
+{% block title %}All Appointments{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <h2 class="text-warning">All Appointments</h2>
+
+        <span class="badge bg-primary fs-6">
+            Total Appointments: {{ appointments|length }}
+        </span>
+    </div>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Search and Filter -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+
+            <form method="GET" action="{{ url_for('all_appointments') }}">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Search Appointment</label>
+
+                        <input
+                            type="text"
+                            name="search"
+                            class="form-control"
+                            placeholder="Patient email or doctor name"
+                            value="{{ search or '' }}"
+                        >
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Filter by Status</label>
+
+                        <select name="status" class="form-select">
+                            <option value="">All Statuses</option>
+
+                            <option value="Pending"
+                                {% if selected_status == 'Pending' %}selected{% endif %}>
+                                Pending
+                            </option>
+
+                            <option value="Approved"
+                                {% if selected_status == 'Approved' %}selected{% endif %}>
+                                Approved
+                            </option>
+
+                            <option value="Rejected"
+                                {% if selected_status == 'Rejected' %}selected{% endif %}>
+                                Rejected
+                            </option>
+
+                            <option value="Cancelled"
+                                {% if selected_status == 'Cancelled' %}selected{% endif %}>
+                                Cancelled
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label d-block">Actions</label>
+
+                        <button type="submit" class="btn btn-primary">
+                            Search
+                        </button>
+
+                        <a href="{{ url_for('all_appointments') }}"
+                           class="btn btn-secondary">
+                            Reset
+                        </a>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Appointments Table -->
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">Appointment Records</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped table-hover align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient Email</th>
+                            <th>Doctor Name</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Reason</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for a in appointments %}
+
+                        <tr>
+
+                            <td>{{ a.appointment_id }}</td>
+
+                            <td>{{ a.patient_email }}</td>
+
+                            <td>{{ a.doctor_name }}</td>
+
+                            <td>{{ a.appointment_date }}</td>
+
+                            <td>{{ a.appointment_time }}</td>
+
+                            <td>{{ a.reason or 'Not provided' }}</td>
+
+                            <!-- Appointment Status -->
+                            <td>
+
+                                {% if a.status == 'Approved' %}
+                                    <span class="badge bg-success">Approved</span>
+
+                                {% elif a.status == 'Pending' %}
+                                    <span class="badge bg-warning text-dark">Pending</span>
+
+                                {% elif a.status == 'Rejected' %}
+                                    <span class="badge bg-danger">Rejected</span>
+
+                                {% elif a.status == 'Cancelled' %}
+                                    <span class="badge bg-secondary">Cancelled</span>
+
+                                {% else %}
+                                    <span class="badge bg-info">
+                                        {{ a.status }}
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                            <!-- Appointment Actions -->
+                            <td>
+
+                                {% if a.status == 'Pending' %}
+
+                                    <div class="d-flex flex-wrap gap-2">
+
+                                        <form method="POST"
+                                              action="{{ url_for('admin_approve_appointment', id=appointment.appointment_id) }}">
+
+                                            <button type="submit"
+                                                    class="btn btn-success btn-sm">
+                                                Approve
+                                            </button>
+
+                                        </form>
+
+                                        <form method="POST"
+                                              action="{{ url_for('reject_appointment', id=a.appointment_id) }}"
+                                              onsubmit="return confirm('Are you sure you want to reject this appointment?');">
+
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm">
+                                                Reject
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                {% elif a.status == 'Approved' %}
+
+                                    <form method="POST"
+                                          action="{{ url_for('cancel_appointment', id=a.appointment_id) }}"
+                                          onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+
+                                        <button type="submit"
+                                                class="btn btn-warning btn-sm">
+                                            Cancel
+                                        </button>
+
+                                    </form>
+
+                                {% else %}
+
+                                    <span class="text-muted">
+                                        No actions available
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">
+                                No appointments found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Back Button -->
+    <div class="mt-4 mb-5">
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="btn btn-secondary">
+            Back to Admin Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

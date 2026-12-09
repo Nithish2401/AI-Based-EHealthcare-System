@@ -1,0 +1,225 @@
+
+{% extends "base.html" %}
+
+{% block title %}Patient Details{% endblock %}
+
+{% block content %}
+
+<style>
+    .patient-details-page {
+        padding: 30px 0 45px;
+    }
+
+    .patient-profile-header {
+        background: linear-gradient(135deg, #103f70, #145da0, #16a6a1);
+        padding: 30px;
+        border-radius: 18px;
+        color: white;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 25px rgba(16, 63, 112, .13);
+    }
+
+    .profile-avatar {
+        width: 75px;
+        height: 75px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.2);
+        border: 2px solid rgba(255,255,255,.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 35px;
+    }
+
+    .profile-card {
+        background: white;
+        border: 1px solid #e5edf5;
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: 0 5px 18px rgba(20,60,100,.05);
+    }
+
+    .section-title {
+        color: #173b60;
+        font-weight: 700;
+        border-bottom: 1px solid #e7eef5;
+        padding-bottom: 14px;
+        margin-bottom: 20px;
+    }
+
+    .detail-item {
+        background: #f5f9fd;
+        border: 1px solid #edf2f7;
+        border-radius: 12px;
+        padding: 16px;
+        height: 100%;
+    }
+
+    .detail-item small {
+        display: block;
+        color: #718096;
+        margin-bottom: 7px;
+        font-size: 12px;
+    }
+
+    .detail-item strong {
+        color: #173b60;
+        font-size: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    .detail-icon {
+        color: #145da0;
+        margin-right: 6px;
+    }
+
+    .patient-id-badge {
+        display: inline-block;
+        background: rgba(255,255,255,.17);
+        border: 1px solid rgba(255,255,255,.25);
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 13px;
+    }
+
+    @media(max-width:576px) {
+        .patient-profile-header {
+            padding: 22px;
+        }
+
+        .profile-card {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="container patient-details-page">
+
+    <!-- Profile Header -->
+    <div class="patient-profile-header">
+
+        <div class="d-flex flex-wrap align-items-center gap-4">
+
+            <div class="profile-avatar">
+                <i class="bi bi-person-fill"></i>
+            </div>
+
+            <div>
+                <h2 class="fw-bold mb-2">
+                    {{ patient.full_name }}
+                </h2>
+
+                <p class="mb-2 opacity-75">
+                    <i class="bi bi-person-badge me-1"></i>
+                    Patient Profile
+                </p>
+
+                <span class="patient-id-badge">
+                    Patient ID: #{{ patient.patient_id }}
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Patient Information -->
+    <div class="profile-card">
+
+        <h5 class="section-title">
+            <i class="bi bi-person-lines-fill detail-icon"></i>
+            Personal Information
+        </h5>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <div class="detail-item">
+                    <small>
+                        <i class="bi bi-person detail-icon"></i>
+                        Full Name
+                    </small>
+                    <strong>{{ patient.full_name }}</strong>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="detail-item">
+                    <small>
+                        <i class="bi bi-envelope detail-icon"></i>
+                        Email Address
+                    </small>
+                    <strong>{{ patient.email }}</strong>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="detail-item">
+                    <small>
+                        <i class="bi bi-telephone detail-icon"></i>
+                        Phone Number
+                    </small>
+                    <strong>{{ patient.phone or 'Not provided' }}</strong>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="detail-item">
+                    <small>
+                        <i class="bi bi-calendar3 detail-icon"></i>
+                        Age
+                    </small>
+                    <strong>
+                        {{ patient.age if patient.age is not none else 'Not provided' }}
+                    </strong>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="detail-item">
+                    <small>
+                        <i class="bi bi-gender-ambiguous detail-icon"></i>
+                        Gender
+                    </small>
+                    <strong>{{ patient.gender or 'Not provided' }}</strong>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="detail-item">
+                    <small>
+                        <i class="bi bi-geo-alt detail-icon"></i>
+                        Address
+                    </small>
+                    <strong>{{ patient.address or 'Not provided' }}</strong>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Navigation -->
+        <div class="d-flex flex-wrap gap-2 mt-4">
+
+            <a href="{{ url_for('all_patients') }}"
+               class="btn btn-outline-primary rounded-pill px-4">
+
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to All Patients
+
+            </a>
+
+            <a href="{{ url_for('admin_dashboard') }}"
+               class="btn btn-primary rounded-pill px-4">
+
+                <i class="bi bi-speedometer2 me-2"></i>
+                Admin Dashboard
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

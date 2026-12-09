@@ -1,0 +1,327 @@
+
+{% extends "base.html" %}
+
+{% block title %}Patient Login | AI Healthcare{% endblock %}
+
+{% block content %}
+
+<style>
+
+.login-wrapper {
+    max-width: 950px;
+    margin: 35px auto;
+    background: white;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 10px 35px rgba(35,54,77,0.10);
+}
+
+.login-left {
+    background: linear-gradient(145deg, #0b2948, #145da0, #16a6a1);
+    color: white;
+    padding: 55px 35px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.login-left h2 {
+    color: white;
+    font-size: 29px;
+    font-weight: 800;
+}
+
+.login-left p {
+    color: rgba(255,255,255,0.85);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.login-illustration {
+    font-size: 100px;
+    text-align: center;
+    margin: 30px 0;
+    color: white;
+}
+
+.login-right {
+    padding: 55px 45px;
+}
+
+.login-title {
+    font-size: 27px;
+    font-weight: 800;
+    color: #23364d;
+}
+
+.login-subtitle {
+    color: #718096;
+    font-size: 13px;
+    margin-bottom: 30px;
+}
+
+.login-label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.login-input {
+    padding: 12px 14px;
+    border-radius: 9px;
+    border: 1px solid #dce5ef;
+    font-size: 14px;
+}
+
+.login-input:focus {
+    border-color: #16a6a1;
+    box-shadow: 0 0 0 3px rgba(22,166,161,0.12);
+}
+
+.login-button {
+    background: linear-gradient(110deg, #145da0, #16a6a1);
+    border: none;
+    color: white;
+    padding: 13px;
+    border-radius: 9px;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.login-button:hover {
+    opacity: 0.9;
+    transform: translateY(-2px);
+    color: white;
+}
+
+.login-footer {
+    font-size: 13px;
+    color: #718096;
+}
+
+.login-footer a {
+    color: #145da0;
+    font-weight: 700;
+}
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper .form-control {
+    padding-right: 45px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: none;
+    color: #718096;
+    cursor: pointer;
+}
+
+@media(max-width:767px) {
+
+    .login-left {
+        padding: 30px 20px;
+        text-align: center;
+    }
+
+    .login-illustration {
+        font-size: 65px;
+        margin: 15px 0;
+    }
+
+    .login-right {
+        padding: 35px 25px;
+    }
+
+}
+
+</style>
+
+
+<div class="login-wrapper">
+
+    <div class="row g-0">
+
+        <!-- LEFT SIDE -->
+
+        <div class="col-md-5">
+
+            <div class="login-left h-100">
+
+                <div>
+                    <i class="bi bi-heart-pulse-fill fs-2"></i>
+                </div>
+
+                <h2 class="mt-4">
+                    Welcome Back!
+                </h2>
+
+                <p class="mt-3">
+                    Your health journey matters to us.
+                    Login to access your healthcare dashboard,
+                    manage appointments and view your medical records.
+                </p>
+
+                <div class="login-illustration">
+                    <i class="bi bi-person-heart"></i>
+                </div>
+
+                <p class="text-center mb-0">
+                    <i class="bi bi-shield-check me-2"></i>
+                    Your healthcare information stays protected.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT SIDE -->
+
+        <div class="col-md-7">
+
+            <div class="login-right">
+
+                <h2 class="login-title">
+                    Patient Login
+                </h2>
+
+                <p class="login-subtitle">
+                    Enter your credentials to access your account.
+                </p>
+
+                <form method="POST" action="/login">
+
+                    <!-- EMAIL -->
+
+                    <div class="mb-4">
+
+                        <label class="login-label">
+                            Email Address
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text bg-white">
+                                <i class="bi bi-envelope text-primary"></i>
+                            </span>
+
+                            <input
+                                type="email"
+                                name="email"
+                                class="form-control login-input"
+                                placeholder="Enter your email address"
+                                autocomplete="username"
+                                required>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- PASSWORD -->
+
+                    <div class="mb-4">
+
+                        <label class="login-label">
+                            Password
+                        </label>
+
+                        <div class="password-wrapper">
+
+                            <input
+                                type="password"
+                                name="password"
+                                id="password"
+                                class="form-control login-input"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required>
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                onclick="togglePassword()"
+                                aria-label="Show or hide password">
+
+                                <i class="bi bi-eye" id="passwordIcon"></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- LOGIN BUTTON -->
+
+                    <button type="submit" class="btn login-button w-100">
+
+                        <i class="bi bi-box-arrow-in-right me-2"></i>
+                        Login to Account
+
+                    </button>
+
+                </form>
+
+
+                <div class="text-center mt-4 login-footer">
+
+                    Don't have an account?
+
+                    <a href="/register">
+                        Create Account
+                    </a>
+
+                </div>
+
+                <div class="text-center mt-3">
+
+                    <a href="/doctor_login" class="login-footer">
+                        <i class="bi bi-person-badge me-1"></i>
+                        Doctor Login
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function togglePassword() {
+
+    const password = document.getElementById("password");
+    const icon = document.getElementById("passwordIcon");
+
+    if (password.type === "password") {
+
+        password.type = "text";
+        icon.classList.remove("bi-eye");
+        icon.classList.add("bi-eye-slash");
+
+    } else {
+
+        password.type = "password";
+        icon.classList.remove("bi-eye-slash");
+        icon.classList.add("bi-eye");
+
+    }
+
+}
+
+</script>
+
+{% endblock %}

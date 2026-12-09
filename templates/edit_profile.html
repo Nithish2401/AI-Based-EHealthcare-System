@@ -1,0 +1,309 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+
+<style>
+.edit-profile-page {
+    max-width: 950px;
+    margin: 25px auto 50px;
+}
+
+.edit-header {
+    background: linear-gradient(120deg, #103f70, #167d9a, #16a6a1);
+    color: white;
+    padding: 35px;
+    border-radius: 22px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+}
+
+.edit-header h2 {
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+
+.edit-header p {
+    color: rgba(255,255,255,.85);
+    margin: 0;
+}
+
+.edit-header-icon {
+    position: absolute;
+    right: 45px;
+    top: 20px;
+    font-size: 85px;
+    opacity: .17;
+}
+
+.edit-card {
+    background: white;
+    border: 1px solid #e5edf5;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 35px rgba(20, 61, 100, .07);
+}
+
+.edit-section-title {
+    color: #123c63;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+.edit-section-description {
+    color: #8291a0;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.edit-profile-page label {
+    color: #344b63;
+    font-weight: 650;
+    font-size: 14px;
+    margin-bottom: 9px;
+}
+
+.edit-profile-page .form-control {
+    border: 1px solid #dce5ee;
+    border-radius: 11px;
+    padding: 12px 14px;
+    min-height: 48px;
+    background: #fbfdff;
+    color: #263b50;
+}
+
+.edit-profile-page textarea.form-control {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.edit-profile-page .form-control:focus {
+    border-color: #16a6a1;
+    box-shadow: 0 0 0 3px rgba(22,166,161,.12);
+    background: white;
+}
+
+.edit-field-icon {
+    color: #16a6a1;
+    margin-right: 6px;
+}
+
+.update-profile-btn {
+    background: linear-gradient(120deg, #145da0, #16a6a1);
+    border: none;
+    border-radius: 11px;
+    padding: 12px 25px;
+    color: white;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+.update-profile-btn:hover {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(20,93,160,.22);
+}
+
+.cancel-profile-btn {
+    background: #edf2f7;
+    color: #40566b;
+    border: none;
+    border-radius: 11px;
+    padding: 12px 25px;
+    font-weight: 650;
+}
+
+.cancel-profile-btn:hover {
+    background: #dce5ee;
+    color: #263b50;
+}
+
+.edit-note {
+    background: #eef8fb;
+    border: 1px solid #d9edf2;
+    border-radius: 12px;
+    padding: 15px;
+    color: #426477;
+    font-size: 13px;
+    margin-top: 25px;
+}
+
+@media(max-width: 576px) {
+    .edit-header {
+        padding: 27px 22px;
+    }
+
+    .edit-header-icon {
+        right: 15px;
+        font-size: 60px;
+    }
+
+    .edit-card {
+        padding: 22px 17px;
+    }
+}
+</style>
+
+<div class="edit-profile-page">
+
+    <!-- Header -->
+    <div class="edit-header">
+
+        <div class="edit-header-icon">
+            <i class="bi bi-person-gear"></i>
+        </div>
+
+        <h2>
+            <i class="bi bi-pencil-square me-2"></i>
+            Edit Profile
+        </h2>
+
+        <p>
+            Update your personal information and keep your profile current.
+        </p>
+
+    </div>
+
+    <!-- Edit Form -->
+    <div class="edit-card">
+
+        <h4 class="edit-section-title">
+            <i class="bi bi-person-lines-fill me-2"></i>
+            Personal Information
+        </h4>
+
+        <p class="edit-section-description">
+            Modify the details below and save your changes.
+        </p>
+
+        <form method="POST">
+
+            <div class="row">
+
+                <!-- Full Name -->
+                <div class="col-md-6 mb-4">
+
+                    <label>
+                        <i class="bi bi-person-fill edit-field-icon"></i>
+                        Full Name
+                    </label>
+
+                    <input
+                        type="text"
+                        name="full_name"
+                        class="form-control"
+                        placeholder="Enter your full name"
+                        value="{{ patient.full_name }}"
+                        required>
+
+                </div>
+
+                <!-- Phone -->
+                <div class="col-md-6 mb-4">
+
+                    <label>
+                        <i class="bi bi-telephone-fill edit-field-icon"></i>
+                        Phone Number
+                    </label>
+
+                    <input
+                        type="text"
+                        name="phone"
+                        class="form-control"
+                        placeholder="Enter your phone number"
+                        value="{{ patient.phone or '' }}">
+
+                </div>
+
+                <!-- Age -->
+                <div class="col-md-6 mb-4">
+
+                    <label>
+                        <i class="bi bi-calendar3 edit-field-icon"></i>
+                        Age
+                    </label>
+
+                    <input
+                        type="number"
+                        name="age"
+                        class="form-control"
+                        placeholder="Enter your age"
+                        value="{{ patient.age or '' }}"
+                        min="1"
+                        max="120">
+
+                </div>
+
+                <!-- Gender -->
+                <div class="col-md-6 mb-4">
+
+                    <label>
+                        <i class="bi bi-gender-ambiguous edit-field-icon"></i>
+                        Gender
+                    </label>
+
+                    <input
+                        type="text"
+                        name="gender"
+                        class="form-control"
+                        placeholder="Enter your gender"
+                        value="{{ patient.gender or '' }}">
+
+                </div>
+
+                <!-- Address -->
+                <div class="col-12 mb-4">
+
+                    <label>
+                        <i class="bi bi-geo-alt-fill edit-field-icon"></i>
+                        Address
+                    </label>
+
+                    <textarea
+                        name="address"
+                        class="form-control"
+                        rows="4"
+                        placeholder="Enter your address">{{ patient.address or '' }}</textarea>
+
+                </div>
+
+            </div>
+
+            <!-- Buttons -->
+            <div class="d-flex flex-wrap gap-3 mt-2">
+
+                <button type="submit" class="btn update-profile-btn">
+
+                    <i class="bi bi-check-circle-fill me-2"></i>
+                    Update Profile
+
+                </button>
+
+                <a href="{{ url_for('profile') }}"
+                   class="btn cancel-profile-btn">
+
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </form>
+
+        <div class="edit-note">
+
+            <i class="bi bi-shield-check me-2"></i>
+
+            Your updated information will be saved to your patient profile.
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

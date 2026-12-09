@@ -1,0 +1,395 @@
+
+{% extends "base.html" %}
+
+{% block title %}Doctor Registration | AI Healthcare{% endblock %}
+
+{% block content %}
+
+<style>
+
+.doctor-register-wrapper {
+    max-width: 1000px;
+    margin: 35px auto;
+    background: white;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 10px 35px rgba(35,54,77,0.09);
+}
+
+.doctor-sidebar {
+    background: linear-gradient(145deg, #0b2948, #145da0, #16a6a1);
+    color: white;
+    padding: 45px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.doctor-sidebar h3 {
+    color: white;
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.doctor-sidebar p {
+    color: rgba(255,255,255,0.88);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.doctor-art {
+    text-align: center;
+    font-size: 100px;
+    margin: 30px 0;
+}
+
+.doctor-register-content {
+    padding: 40px 45px;
+}
+
+.doctor-register-title {
+    color: #23364d;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.doctor-register-subtitle {
+    color: #718096;
+    font-size: 13px;
+    margin-bottom: 28px;
+}
+
+.doctor-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #23364d;
+    margin-bottom: 7px;
+}
+
+.doctor-input {
+    padding: 11px 13px;
+    border: 1px solid #dce5ef;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.doctor-input:focus {
+    border-color: #16a6a1;
+    box-shadow: 0 0 0 3px rgba(22,166,161,0.12);
+}
+
+.doctor-register-button {
+    background: linear-gradient(110deg, #145da0, #16a6a1);
+    color: white;
+    border: none;
+    border-radius: 9px;
+    padding: 13px;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.doctor-register-button:hover {
+    color: white;
+    opacity: 0.9;
+    transform: translateY(-2px);
+}
+
+.doctor-notice {
+    background: #eaf4fb;
+    color: #145da0;
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.doctor-register-footer {
+    font-size: 13px;
+    color: #718096;
+}
+
+.doctor-register-footer a {
+    color: #145da0;
+    font-weight: 700;
+}
+
+.doctor-password-wrapper {
+    position: relative;
+}
+
+.doctor-password-wrapper input {
+    padding-right: 45px;
+}
+
+.doctor-password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #718096;
+    cursor: pointer;
+}
+
+@media(max-width:767px) {
+
+    .doctor-sidebar {
+        padding: 30px 20px;
+        text-align: center;
+    }
+
+    .doctor-art {
+        font-size: 65px;
+        margin: 15px 0;
+    }
+
+    .doctor-register-content {
+        padding: 30px 22px;
+    }
+
+}
+
+</style>
+
+
+<div class="doctor-register-wrapper">
+
+    <div class="row g-0">
+
+        <!-- LEFT SIDE -->
+
+        <div class="col-md-4">
+
+            <div class="doctor-sidebar h-100">
+
+                <i class="bi bi-heart-pulse-fill fs-2"></i>
+
+                <h3 class="mt-4">
+                    Join Our Medical Team
+                </h3>
+
+                <p class="mt-3">
+                    Register as a healthcare professional and
+                    become part of our digital healthcare platform.
+                    Manage appointments and provide prescriptions
+                    through your doctor dashboard.
+                </p>
+
+                <div class="doctor-art">
+                    <i class="bi bi-person-badge-fill"></i>
+                </div>
+
+                <p class="text-center mb-0">
+                    <i class="bi bi-shield-check me-2"></i>
+                    Supporting better digital healthcare.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT SIDE -->
+
+        <div class="col-md-8">
+
+            <div class="doctor-register-content">
+
+                <h2 class="doctor-register-title">
+                    Doctor Registration
+                </h2>
+
+                <p class="doctor-register-subtitle">
+                    Enter your professional details to create an account.
+                </p>
+
+
+                <form method="POST">
+
+                    <div class="row g-3">
+
+                        <!-- DOCTOR NAME -->
+
+                        <div class="col-md-6">
+
+                            <label class="doctor-label">
+                                Doctor Name
+                            </label>
+
+                            <input
+                                type="text"
+                                name="doctor_name"
+                                class="form-control doctor-input"
+                                placeholder="Enter your full name"
+                                autocomplete="name"
+                                required>
+
+                        </div>
+
+
+                        <!-- SPECIALIZATION -->
+
+                        <div class="col-md-6">
+
+                            <label class="doctor-label">
+                                Specialization
+                            </label>
+
+                            <input
+                                type="text"
+                                name="specialization"
+                                class="form-control doctor-input"
+                                placeholder="e.g. Cardiologist"
+                                required>
+
+                        </div>
+
+
+                        <!-- EMAIL -->
+
+                        <div class="col-md-6">
+
+                            <label class="doctor-label">
+                                Email Address
+                            </label>
+
+                            <input
+                                type="email"
+                                name="email"
+                                class="form-control doctor-input"
+                                placeholder="Enter your email"
+                                autocomplete="email"
+                                required>
+
+                        </div>
+
+
+                        <!-- PHONE -->
+
+                        <div class="col-md-6">
+
+                            <label class="doctor-label">
+                                Phone Number
+                            </label>
+
+                            <input
+                                type="tel"
+                                name="phone"
+                                class="form-control doctor-input"
+                                placeholder="Enter your phone number"
+                                autocomplete="tel"
+                                required>
+
+                        </div>
+
+
+                        <!-- PASSWORD -->
+
+                        <div class="col-12">
+
+                            <label class="doctor-label">
+                                Password
+                            </label>
+
+                            <div class="doctor-password-wrapper">
+
+                                <input
+                                    type="password"
+                                    name="password"
+                                    id="doctorPassword"
+                                    class="form-control doctor-input"
+                                    placeholder="Create a password"
+                                    autocomplete="new-password"
+                                    required>
+
+                                <button
+                                    type="button"
+                                    class="doctor-password-toggle"
+                                    onclick="toggleDoctorPassword()"
+                                    aria-label="Show or hide password">
+
+                                    <i class="bi bi-eye" id="doctorPasswordIcon"></i>
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- APPROVAL NOTICE -->
+
+                    <div class="doctor-notice mt-4">
+
+                        <i class="bi bi-info-circle-fill me-2"></i>
+
+                        Your registration request will be sent to the
+                        administrator. You can log in after your account
+                        has been approved.
+
+                    </div>
+
+
+                    <!-- SUBMIT -->
+
+                    <button type="submit"
+                            class="btn doctor-register-button w-100 mt-4">
+
+                        <i class="bi bi-person-plus me-2"></i>
+                        Register as Doctor
+
+                    </button>
+
+                </form>
+
+
+                <!-- LOGIN LINK -->
+
+                <div class="text-center mt-4 doctor-register-footer">
+
+                    Already registered?
+
+                    <a href="{{ url_for('doctor_login') }}">
+                        Doctor Login
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function toggleDoctorPassword() {
+
+    const password = document.getElementById("doctorPassword");
+    const icon = document.getElementById("doctorPasswordIcon");
+
+    if (password.type === "password") {
+
+        password.type = "text";
+        icon.classList.remove("bi-eye");
+        icon.classList.add("bi-eye-slash");
+
+    } else {
+
+        password.type = "password";
+        icon.classList.remove("bi-eye-slash");
+        icon.classList.add("bi-eye");
+
+    }
+
+}
+
+</script>
+
+{% endblock %}

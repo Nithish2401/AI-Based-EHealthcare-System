@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Write Prescription{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+<h2 class="text-center mb-4">
+Write Prescription
+</h2>
+
+<form method="POST">
+
+<div class="mb-3">
+<label>Patient Email</label>
+
+<input
+type="email"
+name="patient_email"
+value="{{appointment.patient_email}}"
+class="form-control"
+readonly>
+
+</div>
+
+<div class="mb-3">
+<label>Disease</label>
+
+<input
+type="text"
+name="disease"
+class="form-control"
+required>
+
+</div>
+
+<div class="mb-3">
+<label>Medicines</label>
+
+<textarea
+name="medicines"
+class="form-control"
+rows="4"
+required></textarea>
+
+</div>
+
+<div class="mb-3">
+<label>Notes</label>
+
+<textarea
+name="notes"
+class="form-control"
+rows="4"></textarea>
+
+</div>
+
+<button class="btn btn-success">
+Save Prescription
+</button>
+
+</form>
+
+</div>
+
+{% endblock %}

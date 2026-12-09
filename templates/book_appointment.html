@@ -1,0 +1,327 @@
+
+{% extends "base.html" %}
+
+{% block title %}Book Appointment{% endblock %}
+
+{% block content %}
+
+<style>
+.appointment-page {
+    max-width: 1050px;
+    margin: 25px auto 50px;
+}
+
+.appointment-header {
+    background: linear-gradient(120deg, #103f70, #167d9a, #16a6a1);
+    color: white;
+    padding: 38px 35px;
+    border-radius: 22px;
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+}
+
+.appointment-header h2 {
+    font-weight: 750;
+    margin-bottom: 10px;
+}
+
+.appointment-header p {
+    color: rgba(255,255,255,.85);
+    margin-bottom: 0;
+}
+
+.appointment-icon {
+    position: absolute;
+    right: 45px;
+    top: 25px;
+    font-size: 85px;
+    opacity: .18;
+}
+
+.appointment-card {
+    border: 1px solid #e5edf5;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 10px 35px rgba(20, 61, 100, .08);
+    overflow: hidden;
+}
+
+.appointment-card-header {
+    padding: 24px 30px;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.appointment-card-header h4 {
+    color: #123c63;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.appointment-card-header p {
+    color: #718096;
+    margin: 0;
+    font-size: 14px;
+}
+
+.appointment-card-body {
+    padding: 30px;
+}
+
+.appointment-page label {
+    font-weight: 650;
+    color: #344b63;
+    margin-bottom: 9px;
+    font-size: 14px;
+}
+
+.appointment-page .form-control,
+.appointment-page .form-select {
+    border: 1px solid #dce5ee;
+    border-radius: 11px;
+    padding: 12px 14px;
+    min-height: 48px;
+    background-color: #fbfdff;
+    color: #263b50;
+}
+
+.appointment-page textarea.form-control {
+    min-height: 125px;
+    resize: vertical;
+}
+
+.appointment-page .form-control:focus,
+.appointment-page .form-select:focus {
+    border-color: #16a6a1;
+    box-shadow: 0 0 0 3px rgba(22, 166, 161, .12);
+    background: white;
+}
+
+.field-icon {
+    color: #16a6a1;
+    margin-right: 6px;
+}
+
+.appointment-submit {
+    background: linear-gradient(120deg, #145da0, #16a6a1);
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-weight: 700;
+    font-size: 16px;
+    color: white;
+    transition: .2s ease;
+}
+
+.appointment-submit:hover {
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(20, 93, 160, .22);
+}
+
+.appointment-note {
+    background: #eef8fb;
+    border: 1px solid #d9edf2;
+    border-radius: 12px;
+    padding: 15px;
+    color: #426477;
+    font-size: 13px;
+    margin-top: 22px;
+}
+
+@media(max-width: 576px) {
+    .appointment-header {
+        padding: 28px 22px;
+    }
+
+    .appointment-icon {
+        right: 15px;
+        font-size: 60px;
+    }
+
+    .appointment-card-body {
+        padding: 22px 18px;
+    }
+
+    .appointment-card-header {
+        padding: 20px;
+    }
+}
+</style>
+
+<div class="appointment-page">
+
+    <!-- Page Header -->
+    <div class="appointment-header">
+
+        <div class="appointment-icon">
+            <i class="bi bi-calendar2-heart"></i>
+        </div>
+
+        <h2>
+            <i class="bi bi-calendar-plus me-2"></i>
+            Book an Appointment
+        </h2>
+
+        <p>
+            Schedule your consultation and take the next step
+            towards better healthcare.
+        </p>
+
+    </div>
+
+    <!-- Appointment Form -->
+    <div class="row justify-content-center">
+
+        <div class="col-lg-10">
+
+            <div class="appointment-card">
+
+                <div class="appointment-card-header">
+
+                    <h4>
+                        <i class="bi bi-clipboard2-pulse field-icon"></i>
+                        Appointment Details
+                    </h4>
+
+                    <p>
+                        Please complete the details below to schedule your consultation.
+                    </p>
+
+                </div>
+
+                <div class="appointment-card-body">
+
+                    <form method="POST">
+
+                        <!-- Patient Email -->
+                        <div class="mb-4">
+
+                            <label>
+                                <i class="bi bi-envelope-fill field-icon"></i>
+                                Patient Email
+                            </label>
+
+                            <input
+                                type="email"
+                                name="patient_email"
+                                class="form-control"
+                                placeholder="Enter your email address"
+                                required>
+
+                        </div>
+
+                        <!-- Doctor Selection -->
+                        <div class="mb-4">
+
+                            <label>
+                                <i class="bi bi-person-badge-fill field-icon"></i>
+                                Select Doctor
+                            </label>
+
+                            <select
+                                name="doctor_name"
+                                class="form-select"
+                                required>
+
+                                <option value="">
+                                    -- Select a Doctor --
+                                </option>
+
+                                {% for doctor in doctors %}
+
+                                <option value="{{ doctor.doctor_name }}">
+                                    Dr. {{ doctor.doctor_name }}
+                                    ({{ doctor.specialization }})
+                                </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+                        <!-- Date and Time -->
+                        <div class="row">
+
+                            <div class="col-md-6 mb-4">
+
+                                <label>
+                                    <i class="bi bi-calendar-event field-icon"></i>
+                                    Appointment Date
+                                </label>
+
+                                <input
+                                    type="date"
+                                    name="appointment_date"
+                                    class="form-control"
+                                    required>
+
+                            </div>
+
+                            <div class="col-md-6 mb-4">
+
+                                <label>
+                                    <i class="bi bi-clock-fill field-icon"></i>
+                                    Appointment Time
+                                </label>
+
+                                <input
+                                    type="time"
+                                    name="appointment_time"
+                                    class="form-control"
+                                    required>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Reason -->
+                        <div class="mb-4">
+
+                            <label>
+                                <i class="bi bi-chat-left-text-fill field-icon"></i>
+                                Reason for Appointment
+                            </label>
+
+                            <textarea
+                                name="reason"
+                                rows="5"
+                                class="form-control"
+                                placeholder="Briefly describe your health concern..."
+                                required></textarea>
+
+                        </div>
+
+                        <!-- Submit -->
+                        <button
+                            type="submit"
+                            class="btn appointment-submit w-100">
+
+                            <i class="bi bi-check-circle-fill me-2"></i>
+                            Confirm Appointment
+
+                        </button>
+
+                        <div class="appointment-note">
+
+                            <i class="bi bi-info-circle-fill me-2"></i>
+
+                            Your appointment request will be submitted to the
+                            selected doctor for review.
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

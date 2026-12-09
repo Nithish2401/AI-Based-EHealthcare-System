@@ -1,0 +1,195 @@
+
+{% extends "base.html" %}
+
+{% block title %}Doctor Login | AI Healthcare{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center align-items-center g-4">
+
+        <!-- Left Information Section -->
+        <div class="col-lg-5 d-none d-lg-block">
+
+            <div class="p-4">
+
+                <div class="mb-4">
+                    <i class="bi bi-person-badge-fill"
+                       style="font-size: 65px; color: #16a6a1;"></i>
+                </div>
+
+                <h1 class="fw-bold mb-3" style="color: #0b3c70;">
+                    Doctor Portal
+                </h1>
+
+                <p class="text-muted fs-5">
+                    Welcome back! Access your doctor dashboard to
+                    manage appointments, view patient information,
+                    and provide better healthcare services.
+                </p>
+
+                <div class="mt-4">
+
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="bi bi-calendar-check-fill text-success me-3 fs-4"></i>
+                        <span>Manage patient appointments</span>
+                    </div>
+
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="bi bi-people-fill text-success me-3 fs-4"></i>
+                        <span>View patient details and history</span>
+                    </div>
+
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-file-earmark-medical-fill text-success me-3 fs-4"></i>
+                        <span>Create patient prescriptions</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Login Form -->
+        <div class="col-lg-5 col-md-8">
+
+            <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5">
+
+                <div class="text-center mb-4">
+
+                    <div class="mb-3">
+                        <i class="bi bi-person-circle"
+                           style="font-size: 55px; color: #145da0;"></i>
+                    </div>
+
+                    <h2 class="fw-bold" style="color: #0b3c70;">
+                        Doctor Login
+                    </h2>
+
+                    <p class="text-muted">
+                        Sign in to access your dashboard
+                    </p>
+
+                </div>
+
+                <form method="POST">
+
+                    <div class="mb-3">
+
+                        <label class="form-label fw-semibold">
+                            Email Address
+                        </label>
+
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">
+                                <i class="bi bi-envelope"></i>
+                            </span>
+
+                            <input
+                                type="email"
+                                name="email"
+                                class="form-control"
+                                placeholder="Enter your email"
+                                autocomplete="username"
+                                required>
+                        </div>
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <label class="form-label fw-semibold">
+                            Password
+                        </label>
+
+                        <div class="input-group">
+                            <span class="input-group-text bg-light">
+                                <i class="bi bi-lock"></i>
+                            </span>
+
+                            <input
+                                type="password"
+                                name="password"
+                                id="doctorPassword"
+                                class="form-control"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required>
+
+                            <button
+                                class="btn btn-outline-secondary"
+                                type="button"
+                                onclick="toggleDoctorPassword()">
+                                <i class="bi bi-eye" id="doctorEyeIcon"></i>
+                            </button>
+                        </div>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary w-100 py-2 fw-semibold">
+
+                        <i class="bi bi-box-arrow-in-right me-2"></i>
+                        Login
+
+                    </button>
+
+                </form>
+
+                <div class="text-center mt-4">
+
+                    <p class="text-muted mb-2">
+                        Don't have a doctor account?
+                    </p>
+
+                    <a href="{{ url_for('doctor_register') }}"
+                       class="fw-semibold text-decoration-none">
+                        Register as Doctor
+                    </a>
+
+                </div>
+
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('login') }}"
+                       class="text-muted text-decoration-none small">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Back to Patient Login
+                    </a>
+                </div>
+
+                <div class="alert alert-info mt-4 mb-0 small">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    Doctor accounts require admin approval before login.
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function toggleDoctorPassword() {
+
+    const password = document.getElementById("doctorPassword");
+    const eyeIcon = document.getElementById("doctorEyeIcon");
+
+    if (password.type === "password") {
+        password.type = "text";
+        eyeIcon.classList.remove("bi-eye");
+        eyeIcon.classList.add("bi-eye-slash");
+    } else {
+        password.type = "password";
+        eyeIcon.classList.remove("bi-eye-slash");
+        eyeIcon.classList.add("bi-eye");
+    }
+
+}
+</script>
+
+{% endblock %}

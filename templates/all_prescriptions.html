@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}All Prescriptions{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+<h2 class="text-center text-info mb-4">
+
+All Prescriptions
+
+</h2>
+
+<table class="table table-bordered table-striped">
+
+<thead class="table-dark">
+
+<tr>
+
+<th>ID</th>
+<th>Patient</th>
+<th>Doctor</th>
+<th>Disease</th>
+<th>Medicines</th>
+<th>Date</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for p in prescriptions %}
+
+<tr>
+
+<td>{{ p.prescription_id }}</td>
+<td>{{ p.patient_email }}</td>
+<td>{{ p.doctor_name }}</td>
+<td>{{ p.disease }}</td>
+<td>{{ p.medicines }}</td>
+<td>{{ p.prescription_date }}</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+{% endblock %}

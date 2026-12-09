@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}All Doctors{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <h2 class="text-center text-success mb-4">
+        All Doctors
+    </h2>
+
+    <table class="table table-bordered table-striped table-hover">
+
+        <thead class="table-dark">
+
+            <tr>
+
+                <th>ID</th>
+                <th>Name</th>
+                <th>Specialization</th>
+                <th>Email</th>
+                <th>Phone</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+        {% for d in doctors %}
+
+            <tr>
+
+                <td>{{ d.doctor_id }}</td>
+                <td>{{ d.doctor_name }}</td>
+                <td>{{ d.specialization }}</td>
+                <td>{{ d.email }}</td>
+                <td>{{ d.phone }}</td>
+
+            </tr>
+
+        {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+{% endblock %}

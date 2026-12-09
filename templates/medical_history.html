@@ -1,0 +1,300 @@
+
+{% extends "base.html" %}
+
+{% block title %}Medical History{% endblock %}
+
+{% block content %}
+
+<style>
+.medical-history-page {
+    max-width: 1150px;
+    margin: 25px auto 50px;
+}
+
+.history-header {
+    background: linear-gradient(120deg, #103f70, #167d9a, #16a6a1);
+    color: white;
+    padding: 35px;
+    border-radius: 22px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+}
+
+.history-header h2 {
+    font-weight: 750;
+    margin-bottom: 9px;
+}
+
+.history-header p {
+    color: rgba(255,255,255,.85);
+    margin-bottom: 0;
+}
+
+.history-header-icon {
+    position: absolute;
+    right: 45px;
+    top: 20px;
+    font-size: 85px;
+    opacity: .17;
+}
+
+.history-card {
+    background: white;
+    border: 1px solid #e5edf5;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 10px 35px rgba(20, 61, 100, .07);
+}
+
+.history-title {
+    color: #123c63;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.history-subtitle {
+    color: #7b8998;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.history-table {
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.history-table thead th {
+    background: #edf5fb;
+    color: #244966;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 16px;
+    white-space: nowrap;
+    border-bottom: 1px solid #dce8f1;
+}
+
+.history-table tbody td {
+    padding: 17px 16px;
+    vertical-align: middle;
+    color: #45596d;
+    font-size: 14px;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.history-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.history-table tbody tr:hover {
+    background: #f8fbfe;
+}
+
+.history-id {
+    font-weight: 700;
+    color: #145da0 !important;
+}
+
+.disease-name {
+    font-weight: 650;
+    color: #234867 !important;
+}
+
+.prediction-result {
+    display: inline-block;
+    background: #e5f4fb;
+    color: #17627d;
+    padding: 7px 13px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.history-date {
+    white-space: nowrap;
+}
+
+.empty-history {
+    text-align: center;
+    padding: 55px 20px !important;
+}
+
+.empty-history i {
+    font-size: 55px;
+    color: #a8bdce;
+}
+
+.empty-history h5 {
+    color: #34536e;
+    font-weight: 700;
+    margin-top: 15px;
+}
+
+.empty-history p {
+    color: #8291a0;
+    margin-bottom: 0;
+}
+
+.history-note {
+    background: #eef8fb;
+    border: 1px solid #d9edf2;
+    border-radius: 12px;
+    padding: 15px;
+    margin-top: 22px;
+    color: #426477;
+    font-size: 13px;
+}
+
+.history-back-btn {
+    background: #eaf2f9;
+    color: #145da0;
+    border: none;
+    border-radius: 11px;
+    padding: 11px 20px;
+    font-weight: 650;
+    transition: .2s ease;
+}
+
+.history-back-btn:hover {
+    background: #145da0;
+    color: white;
+}
+
+@media(max-width: 576px) {
+    .history-header {
+        padding: 27px 22px;
+    }
+
+    .history-header-icon {
+        right: 15px;
+        font-size: 60px;
+    }
+
+    .history-card {
+        padding: 18px 13px;
+    }
+}
+</style>
+
+<div class="medical-history-page">
+
+    <!-- Header -->
+    <div class="history-header">
+
+        <div class="history-header-icon">
+            <i class="bi bi-clipboard2-pulse"></i>
+        </div>
+
+        <h2>
+            <i class="bi bi-file-medical me-2"></i>
+            Medical History
+        </h2>
+
+        <p>
+            View your previous AI-based health prediction records.
+        </p>
+
+    </div>
+
+    <!-- Medical History Table -->
+    <div class="history-card">
+
+        <h4 class="history-title">
+            <i class="bi bi-journal-medical me-2"></i>
+            Prediction History
+        </h4>
+
+        <p class="history-subtitle">
+            Your recorded disease prediction results and dates.
+        </p>
+
+        <div class="table-responsive">
+
+            <table class="table history-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Disease</th>
+                        <th>Prediction Result</th>
+                        <th>Prediction Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for item in predictions %}
+
+                    <tr>
+
+                        <td class="history-id">
+                            #{{ item.prediction_id }}
+                        </td>
+
+                        <td class="disease-name">
+                            <i class="bi bi-heart-pulse me-2 text-info"></i>
+                            {{ item.disease }}
+                        </td>
+
+                        <td>
+                            <span class="prediction-result">
+                                {{ item.result }}
+                            </span>
+                        </td>
+
+                        <td class="history-date">
+                            <i class="bi bi-calendar3 me-2 text-secondary"></i>
+                            {{ item.prediction_date }}
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="4" class="empty-history">
+
+                            <i class="bi bi-clipboard-x"></i>
+
+                            <h5>No Medical History Found</h5>
+
+                            <p>
+                                You haven't generated any health predictions yet.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="history-note">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            AI prediction results are informational and should not replace
+            professional medical diagnosis or consultation.
+        </div>
+
+    </div>
+
+    <!-- Back Button -->
+    <div class="text-center mt-4">
+
+        <a href="{{ url_for('patient_dashboard') }}"
+           class="btn history-back-btn">
+
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,413 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Appointments{% endblock %}
+
+{% block content %}
+
+<style>
+.my-appointments-page {
+    max-width: 1200px;
+    margin: 25px auto 50px;
+}
+
+.appointments-header {
+    background: linear-gradient(120deg, #103f70, #167d9a, #16a6a1);
+    color: white;
+    padding: 35px;
+    border-radius: 22px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+}
+
+.appointments-header h2 {
+    font-weight: 750;
+    margin-bottom: 9px;
+}
+
+.appointments-header p {
+    color: rgba(255,255,255,.85);
+    margin: 0;
+}
+
+.header-icon {
+    position: absolute;
+    right: 45px;
+    top: 20px;
+    font-size: 85px;
+    opacity: .17;
+}
+
+.appointments-card {
+    background: white;
+    border: 1px solid #e5edf5;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 10px 35px rgba(20, 61, 100, .07);
+}
+
+.section-heading {
+    color: #123c63;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.section-description {
+    color: #7b8998;
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+.appointments-table {
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.appointments-table thead th {
+    background: #edf5fb;
+    color: #244966;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 16px 12px;
+    white-space: nowrap;
+    border-bottom: 1px solid #dce8f1;
+}
+
+.appointments-table tbody td {
+    padding: 17px 12px;
+    vertical-align: middle;
+    color: #45596d;
+    font-size: 14px;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.appointments-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.appointments-table tbody tr:hover {
+    background: #f8fbfe;
+}
+
+.appointment-id {
+    font-weight: 700;
+    color: #145da0;
+}
+
+.doctor-name {
+    font-weight: 650;
+    color: #234867;
+    white-space: nowrap;
+}
+
+.reason-cell {
+    min-width: 160px;
+    max-width: 230px;
+    white-space: normal;
+}
+
+.status-badge {
+    display: inline-block;
+    border-radius: 30px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: #fff4d6;
+    color: #936300;
+}
+
+.status-approved {
+    background: #dcf7e8;
+    color: #147342;
+}
+
+.status-rejected {
+    background: #ffe2e2;
+    color: #b42323;
+}
+
+.status-cancelled {
+    background: #e9edf1;
+    color: #5c6875;
+}
+
+.status-other {
+    background: #dff3fa;
+    color: #17627d;
+}
+
+.cancel-btn {
+    border: none;
+    border-radius: 9px;
+    padding: 8px 13px;
+    font-size: 12px;
+    font-weight: 650;
+    background: #fff0f0;
+    color: #c03939;
+    transition: .2s ease;
+    white-space: nowrap;
+}
+
+.cancel-btn:hover {
+    background: #c03939;
+    color: white;
+}
+
+.no-action {
+    color: #98a3af;
+    font-size: 12px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 55px 20px !important;
+}
+
+.empty-state i {
+    font-size: 55px;
+    color: #a8bdce;
+}
+
+.empty-state h5 {
+    color: #34536e;
+    font-weight: 700;
+    margin-top: 15px;
+}
+
+.empty-state p {
+    color: #8291a0;
+    margin-bottom: 0;
+}
+
+.dashboard-btn {
+    background: #eaf2f9;
+    color: #145da0;
+    border: none;
+    border-radius: 11px;
+    padding: 11px 20px;
+    font-weight: 650;
+    transition: .2s ease;
+}
+
+.dashboard-btn:hover {
+    background: #145da0;
+    color: white;
+}
+
+@media(max-width: 576px) {
+    .appointments-header {
+        padding: 27px 22px;
+    }
+
+    .header-icon {
+        right: 15px;
+        font-size: 60px;
+    }
+
+    .appointments-card {
+        padding: 18px 13px;
+    }
+}
+</style>
+
+<div class="my-appointments-page">
+
+    <!-- Header -->
+    <div class="appointments-header">
+
+        <div class="header-icon">
+            <i class="bi bi-calendar2-check"></i>
+        </div>
+
+        <h2>
+            <i class="bi bi-calendar-check me-2"></i>
+            My Appointments
+        </h2>
+
+        <p>
+            View your appointment history and manage pending requests.
+        </p>
+
+    </div>
+
+    <!-- Appointment History -->
+    <div class="appointments-card">
+
+        <h4 class="section-heading">
+            <i class="bi bi-list-check me-2"></i>
+            Appointment History
+        </h4>
+
+        <p class="section-description">
+            Track your consultation requests and their current status.
+        </p>
+
+        <div class="table-responsive">
+
+            <table class="table appointments-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Doctor</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for appointment in appointments %}
+
+                    <tr>
+
+                        <td class="appointment-id">
+                            #{{ appointment.appointment_id }}
+                        </td>
+
+                        <td class="doctor-name">
+                            Dr. {{ appointment.doctor_name }}
+                        </td>
+
+                        <td>
+                            <i class="bi bi-calendar3 me-1 text-secondary"></i>
+                            {{ appointment.appointment_date }}
+                        </td>
+
+                        <td>
+                            <i class="bi bi-clock me-1 text-secondary"></i>
+                            {{ appointment.appointment_time }}
+                        </td>
+
+                        <td class="reason-cell">
+                            {{ appointment.reason or "Not provided" }}
+                        </td>
+
+                        <!-- Status -->
+                        <td>
+
+                            {% if appointment.status == "Pending" %}
+
+                                <span class="status-badge status-pending">
+                                    <i class="bi bi-hourglass-split me-1"></i>
+                                    Pending
+                                </span>
+
+                            {% elif appointment.status == "Approved" %}
+
+                                <span class="status-badge status-approved">
+                                    <i class="bi bi-check-circle-fill me-1"></i>
+                                    Approved
+                                </span>
+
+                            {% elif appointment.status == "Rejected" %}
+
+                                <span class="status-badge status-rejected">
+                                    <i class="bi bi-x-circle-fill me-1"></i>
+                                    Rejected
+                                </span>
+
+                            {% elif appointment.status == "Cancelled" %}
+
+                                <span class="status-badge status-cancelled">
+                                    <i class="bi bi-slash-circle me-1"></i>
+                                    Cancelled
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-badge status-other">
+                                    {{ appointment.status }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- Action -->
+                        <td>
+
+                            {% if appointment.status == "Pending" %}
+
+                                <form method="POST"
+                                      action="{{ url_for('cancel_my_appointment', id=appointment.appointment_id) }}"
+                                      onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+
+                                    <button type="submit" class="cancel-btn">
+
+                                        <i class="bi bi-x-circle me-1"></i>
+                                        Cancel
+
+                                    </button>
+
+                                </form>
+
+                            {% elif appointment.status == "Cancelled" %}
+
+                                <span class="no-action">
+                                    Cancelled
+                                </span>
+
+                            {% else %}
+
+                                <span class="no-action">
+                                    No action
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="7" class="empty-state">
+
+                            <i class="bi bi-calendar-x"></i>
+
+                            <h5>No Appointments Found</h5>
+
+                            <p>
+                                You haven't booked any appointments yet.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- Dashboard Navigation -->
+    <div class="text-center mt-4">
+
+        <a href="{{ url_for('patient_dashboard') }}"
+           class="btn dashboard-btn">
+
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to Dashboard
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

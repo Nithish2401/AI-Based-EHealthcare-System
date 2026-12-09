@@ -1,0 +1,408 @@
+
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard | AI Healthcare{% endblock %}
+
+{% block content %}
+
+<style>
+    .patient-welcome {
+        background: linear-gradient(120deg, #0b3c70, #145da0, #16a6a1);
+        color: white;
+        padding: 38px;
+        border-radius: 22px;
+        margin-bottom: 32px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .patient-welcome h2 {
+        font-weight: 750;
+        margin-bottom: 12px;
+    }
+
+    .welcome-icon {
+        font-size: 85px;
+        opacity: 0.9;
+        text-align: center;
+    }
+
+    .dashboard-section-title {
+        color: #0b3c70;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .dashboard-card {
+        background: white;
+        border: 1px solid #e8eef5;
+        border-radius: 18px;
+        padding: 26px;
+        height: 100%;
+        transition: all 0.25s ease;
+        box-shadow: 0 5px 18px rgba(15, 55, 90, 0.06);
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 28px rgba(15, 55, 90, 0.12);
+        border-color: #b8d9ed;
+    }
+
+    .dashboard-icon {
+        width: 62px;
+        height: 62px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 16px;
+        font-size: 29px;
+        margin-bottom: 20px;
+    }
+
+    .icon-blue {
+        background: #e8f2ff;
+        color: #145da0;
+    }
+
+    .icon-green {
+        background: #e5f8f2;
+        color: #139b78;
+    }
+
+    .icon-purple {
+        background: #f0eaff;
+        color: #7952c8;
+    }
+
+    .icon-orange {
+        background: #fff2df;
+        color: #df8a19;
+    }
+
+    .icon-red {
+        background: #ffebed;
+        color: #dc5260;
+    }
+
+    .icon-teal {
+        background: #e1f7f7;
+        color: #149b9b;
+    }
+
+    .dashboard-card h5 {
+        color: #173b5e;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .dashboard-card p {
+        color: #718096;
+        font-size: 14px;
+        min-height: 43px;
+        line-height: 1.6;
+    }
+
+    .dashboard-card .btn {
+        border-radius: 9px;
+        padding: 9px 18px;
+        font-weight: 600;
+    }
+
+    .dashboard-bottom-note {
+        background: #eaf5fc;
+        border: 1px solid #d5eafa;
+        border-radius: 14px;
+        padding: 18px 22px;
+        color: #315c7c;
+    }
+
+    @media (max-width: 767px) {
+        .patient-welcome {
+            padding: 28px 20px;
+            text-align: center;
+        }
+
+        .welcome-icon {
+            font-size: 55px;
+            margin-top: 15px;
+        }
+
+        .dashboard-card {
+            padding: 22px;
+        }
+    }
+</style>
+
+<div class="container py-4">
+
+    <!-- Welcome Section -->
+    <div class="patient-welcome">
+
+        <div class="row align-items-center">
+
+            <div class="col-md-8">
+
+                <span class="badge bg-light text-primary mb-3 px-3 py-2">
+                    <i class="bi bi-heart-pulse-fill me-1"></i>
+                    AI Healthcare Portal
+                </span>
+
+                <h2>Welcome to Your Dashboard!</h2>
+
+                <p class="mb-0 fs-6">
+                    Manage your healthcare activities, access AI-powered
+                    disease prediction, book appointments and view
+                    your medical records in one place.
+                </p>
+
+            </div>
+
+            <div class="col-md-4">
+                <div class="welcome-icon">
+                    <i class="bi bi-hospital-fill"></i>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Services Heading -->
+    <div class="mb-4">
+
+        <h4 class="dashboard-section-title">
+            <i class="bi bi-grid-fill me-2"></i>
+            Healthcare Services
+        </h4>
+
+        <p class="text-muted">
+            Choose a service to continue.
+        </p>
+
+    </div>
+
+    <!-- Dashboard Cards -->
+    <div class="row g-4">
+
+        <!-- Disease Prediction -->
+        <div class="col-lg-4 col-md-6">
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-icon icon-blue">
+                    <i class="bi bi-activity"></i>
+                </div>
+
+                <h5>AI Disease Prediction</h5>
+
+                <p>
+                    Use Artificial Intelligence to check your diabetes
+                    risk based on health parameters.
+                </p>
+
+                <a href="{{ url_for('predict') }}"
+                   class="btn btn-primary">
+
+                    Start Prediction
+                    <i class="bi bi-arrow-right ms-1"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Book Appointment -->
+        <div class="col-lg-4 col-md-6">
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-icon icon-green">
+                    <i class="bi bi-calendar2-plus"></i>
+                </div>
+
+                <h5>Book Appointment</h5>
+
+                <p>
+                    Schedule an appointment with a doctor
+                    and get professional medical assistance.
+                </p>
+
+                <a href="{{ url_for('book_appointment') }}"
+                   class="btn btn-success">
+
+                    Book Now
+                    <i class="bi bi-arrow-right ms-1"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Medical History -->
+        <div class="col-lg-4 col-md-6">
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-icon icon-purple">
+                    <i class="bi bi-clipboard2-pulse"></i>
+                </div>
+
+                <h5>Medical History</h5>
+
+                <p>
+                    Review your previous AI disease prediction
+                    results and medical records.
+                </p>
+
+                <a href="{{ url_for('medical_history') }}"
+                   class="btn btn-info text-white">
+
+                    View History
+                    <i class="bi bi-arrow-right ms-1"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- My Appointments -->
+        <div class="col-lg-4 col-md-6">
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-icon icon-orange">
+                    <i class="bi bi-hospital"></i>
+                </div>
+
+                <h5>My Appointments</h5>
+
+                <p>
+                    Track your appointment details and check
+                    approval status from your doctor.
+                </p>
+
+                <a href="{{ url_for('my_appointments') }}"
+                   class="btn btn-warning text-dark">
+
+                    View Appointments
+                    <i class="bi bi-arrow-right ms-1"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- My Prescriptions -->
+        <div class="col-lg-4 col-md-6">
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-icon icon-red">
+                    <i class="bi bi-capsule"></i>
+                </div>
+
+                <h5>My Prescriptions</h5>
+
+                <p>
+                    Access prescriptions provided by your doctor
+                    and download prescription records.
+                </p>
+
+                <a href="{{ url_for('patient_prescriptions') }}"
+                   class="btn btn-danger">
+
+                    View Prescriptions
+                    <i class="bi bi-arrow-right ms-1"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Medical Report -->
+        <div class="col-lg-4 col-md-6">
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-icon icon-teal">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                </div>
+
+                <h5>Medical Report</h5>
+
+                <p>
+                    Generate and download your complete
+                    medical report in PDF format.
+                </p>
+
+                <a href="{{ url_for('download_medical_report') }}"
+                   class="btn btn-primary">
+
+                    <i class="bi bi-download me-1"></i>
+                    Download PDF
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- My Profile -->
+        <div class="col-lg-4 col-md-6">
+
+            <div class="dashboard-card">
+
+                <div class="dashboard-icon icon-blue">
+                    <i class="bi bi-person-vcard"></i>
+                </div>
+
+                <h5>My Profile</h5>
+
+                <p>
+                    View and manage your personal information
+                    and registered account details.
+                </p>
+
+                <a href="{{ url_for('profile') }}"
+                   class="btn btn-dark">
+
+                    View Profile
+                    <i class="bi bi-arrow-right ms-1"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Bottom Information -->
+    <div class="dashboard-bottom-note mt-5">
+
+        <div class="d-flex align-items-center">
+
+            <i class="bi bi-shield-check fs-3 me-3"></i>
+
+            <div>
+                <strong>Your Healthcare, Your Privacy</strong>
+
+                <p class="mb-0 small">
+                    Access your healthcare information securely
+                    through the AI Healthcare System.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

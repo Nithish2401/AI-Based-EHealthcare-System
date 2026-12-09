@@ -1,0 +1,286 @@
+
+{% extends "base.html" %}
+
+{% block title %}Choose Registration | AI Healthcare{% endblock %}
+
+{% block content %}
+
+<style>
+
+.registration-wrapper {
+    max-width: 950px;
+    margin: 45px auto;
+}
+
+.registration-heading {
+    font-size: 30px;
+    font-weight: 800;
+    color: #23364d;
+}
+
+.registration-subtitle {
+    color: #718096;
+    font-size: 14px;
+}
+
+.registration-card {
+    background: white;
+    border: 1px solid #e5edf5;
+    border-radius: 20px;
+    padding: 35px 28px;
+    height: 100%;
+    box-shadow: 0 7px 25px rgba(35,54,77,0.06);
+    transition: all 0.3s ease;
+}
+
+.registration-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(35,54,77,0.12);
+}
+
+.registration-icon {
+    width: 85px;
+    height: 85px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 22px;
+    border-radius: 22px;
+    font-size: 40px;
+}
+
+.patient-icon {
+    background: #e8f3ff;
+    color: #145da0;
+}
+
+.doctor-icon {
+    background: #e4f8f2;
+    color: #16a6a1;
+}
+
+.registration-card h4 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #23364d;
+}
+
+.registration-card p {
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.8;
+    min-height: 70px;
+}
+
+.registration-button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 9px;
+    font-weight: 700;
+    margin-top: 15px;
+}
+
+.patient-button {
+    background: #145da0;
+    border-color: #145da0;
+    color: white;
+}
+
+.patient-button:hover {
+    background: #0b3c70;
+    color: white;
+}
+
+.doctor-button {
+    background: #16a6a1;
+    border-color: #16a6a1;
+    color: white;
+}
+
+.doctor-button:hover {
+    background: #10847f;
+    color: white;
+}
+
+.registration-note {
+    background: #eaf4fb;
+    border-radius: 12px;
+    padding: 15px;
+    color: #145da0;
+    font-size: 13px;
+}
+
+.registration-login {
+    font-size: 14px;
+    color: #718096;
+}
+
+.registration-login a {
+    color: #145da0;
+    font-weight: 700;
+}
+
+</style>
+
+
+<div class="registration-wrapper">
+
+    <!-- HEADING -->
+
+    <div class="text-center mb-5">
+
+        <div class="mb-3">
+
+            <i class="bi bi-person-plus-fill"
+               style="font-size:45px;color:#16a6a1;"></i>
+
+        </div>
+
+        <h2 class="registration-heading">
+            Create Your Account
+        </h2>
+
+        <p class="registration-subtitle mt-2">
+            Join our AI Healthcare platform and experience smarter healthcare management.
+        </p>
+
+    </div>
+
+
+    <!-- REGISTRATION OPTIONS -->
+
+    <div class="row justify-content-center g-4">
+
+
+        <!-- PATIENT REGISTRATION -->
+
+        <div class="col-md-5">
+
+            <div class="registration-card text-center">
+
+                <div class="registration-icon patient-icon">
+
+                    <i class="bi bi-person-heart"></i>
+
+                </div>
+
+                <h4>Patient Registration</h4>
+
+                <p class="mt-3">
+                    Create your patient account to access healthcare
+                    services, predict diseases, book appointments
+                    and manage your medical records.
+                </p>
+
+                <div class="text-start small mb-3">
+
+                    <p class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        AI disease prediction
+                    </p>
+
+                    <p class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Online doctor appointments
+                    </p>
+
+                    <p class="mb-0">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Digital medical reports
+                    </p>
+
+                </div>
+
+                <a href="{{ url_for('patient_register') }}"
+                   class="btn registration-button patient-button">
+
+                    <i class="bi bi-person-plus me-2"></i>
+                    Register as Patient
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- DOCTOR REGISTRATION -->
+
+        <div class="col-md-5">
+
+            <div class="registration-card text-center">
+
+                <div class="registration-icon doctor-icon">
+
+                    <i class="bi bi-person-badge"></i>
+
+                </div>
+
+                <h4>Doctor Registration</h4>
+
+                <p class="mt-3">
+                    Join our healthcare platform as a doctor to
+                    manage patient appointments, review medical
+                    history and provide digital prescriptions.
+                </p>
+
+                <div class="text-start small mb-3">
+
+                    <p class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Manage appointments
+                    </p>
+
+                    <p class="mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        View patient medical history
+                    </p>
+
+                    <p class="mb-0">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Create digital prescriptions
+                    </p>
+
+                </div>
+
+                <a href="{{ url_for('doctor_register') }}"
+                   class="btn registration-button doctor-button">
+
+                    <i class="bi bi-hospital me-2"></i>
+                    Register as Doctor
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- INFORMATION -->
+
+    <div class="registration-note mt-4 text-center">
+
+        <i class="bi bi-info-circle-fill me-2"></i>
+
+        Doctor accounts require administrator approval before login.
+
+    </div>
+
+
+    <!-- LOGIN LINK -->
+
+    <div class="text-center mt-4 registration-login">
+
+        Already have an account?
+
+        <a href="/login">
+            Login Here
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}
