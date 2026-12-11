@@ -79,7 +79,7 @@ class Doctor(db.Model):
         nullable=False
     )
 
-    password = db.Column(db.String(100), nullable=False)
+    password = db.Column(db.String(255), nullable=False)
 
     phone = db.Column(db.String(15))
 
