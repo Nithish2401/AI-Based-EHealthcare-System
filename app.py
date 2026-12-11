@@ -36,8 +36,35 @@ app.secret_key = os.environ.get(
     "change-this-secret-key-before-deployment"
 )
 
-app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///healthcare.db"
+# ================= DATABASE CONFIGURATION =================
+
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+if DATABASE_URL:
+    # Use Neon PostgreSQL in production
+    if DATABASE_URL.startswith("postgres://"):
+        DATABASE_URL = DATABASE_URL.replace(
+            "postgres://",
+            "postgresql+psycopg://",
+            1
+        )
+    elif DATABASE_URL.startswith("postgresql://"):
+        DATABASE_URL = DATABASE_URL.replace(
+            "postgresql://",
+            "postgresql+psycopg://",
+            1
+        )
+
+    app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URL
+
+else:
+    # Use SQLite for local development
+    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///healthcare.db"
+
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+    "pool_pre_ping": True
+}
 
 db.init_app(app)
 
