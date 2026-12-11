@@ -65,7 +65,10 @@ from model.models import (
     Consultation,
     EmotionRecord
 )
+# ================= DATABASE INITIALIZATION =================
 
+with app.app_context():
+    db.create_all()
 
 # Admin credentials for local development.
 # Set ADMIN_USERNAME and ADMIN_PASSWORD environment variables
