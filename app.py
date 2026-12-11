@@ -2,12 +2,14 @@ import os
 from io import BytesIO
 from functools import wraps
 from xml.sax.saxutils import escape
+from threading import Lock
 
 from flask import (
     Flask, render_template, request, redirect,
     url_for, flash, session, send_file, abort
 )
 from werkzeug.security import generate_password_hash, check_password_hash
+from flask_socketio import SocketIO, join_room, leave_room, emit
 
 from extensions import db
 from ai.predict import predict_diabetes
@@ -22,6 +24,7 @@ from reportlab.platypus import (
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
+from datetime import datetime
 
 
 # ================= APP CONFIGURATION =================
@@ -38,7 +41,30 @@ app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
 db.init_app(app)
 
-from model.models import Patient, Prediction, Appointment, Doctor, Prescription
+# Socket.IO handles real-time signaling for WebRTC video calls.
+# Threading mode avoids requiring eventlet/gevent for local development.
+socketio = SocketIO(
+    app,
+    async_mode="threading",
+    manage_session=True
+)
+
+# Tracks active participants in each consultation.
+# This in-memory tracking is suitable for a single application process.
+consultation_room_lock = Lock()
+
+consultation_participants = {}
+socket_consultation_map = {}
+
+from model.models import (
+    Patient,
+    Prediction,
+    Appointment,
+    Doctor,
+    Prescription,
+    Consultation,
+    EmotionRecord
+)
 
 
 # Admin credentials for local development.
@@ -90,6 +116,20 @@ def admin_required(function):
             return redirect(url_for("admin_login"))
         return function(*args, **kwargs)
     return wrapper
+
+
+def create_consultation(appointment):
+    """Create one consultation room record for an approved appointment."""
+    consultation = Consultation.query.filter_by(
+        appointment_id=appointment.appointment_id
+    ).first()
+
+    if consultation is None:
+        consultation = Consultation(
+            appointment_id=appointment.appointment_id,
+            status="Scheduled"
+        )
+        db.session.add(consultation)
 
 
 def verify_password_and_upgrade(user, password):
@@ -414,10 +454,15 @@ def approve_appointment(id):
     if appointment.doctor_name != session["doctor_name"]:
         abort(403)
 
+    if appointment.status != "Pending":
+        flash("Only pending appointments can be approved.", "warning")
+        return redirect(url_for("doctor_dashboard"))
+
     appointment.status = "Approved"
+    create_consultation(appointment)
     db.session.commit()
 
-    flash("Appointment approved successfully!")
+    flash("Appointment approved successfully! A consultation room has been scheduled.")
     return redirect(url_for("doctor_dashboard"))
 
 # ================= DOCTOR REJECT APPOINTMENT =================
@@ -647,6 +692,131 @@ def my_appointments():
         appointments=appointments
     )
 
+# ================= SECURE VIDEO CONSULTATION ROOM =================
+
+@app.route("/consultation/<int:appointment_id>")
+def consultation_room(appointment_id):
+
+    patient_email = session.get("patient_email")
+    doctor_email = session.get("doctor_email")
+
+    if not patient_email and not doctor_email:
+        flash("Please log in to access the consultation.")
+        return redirect(url_for("login"))
+
+    appointment = Appointment.query.get_or_404(appointment_id)
+
+    is_patient = False
+
+    # Verify patient access
+    if patient_email:
+
+        if appointment.patient_email != patient_email:
+            abort(403)
+
+        is_patient = True
+
+    # Verify doctor access
+    elif doctor_email:
+
+        doctor = Doctor.query.filter_by(
+            email=doctor_email
+        ).first()
+
+        if not doctor or doctor.status != "Approved":
+            session.clear()
+            flash("Your doctor account is not approved.")
+            return redirect(url_for("doctor_login"))
+
+        if appointment.doctor_name != doctor.doctor_name:
+            abort(403)
+
+    # Only approved appointments can enter the room
+    if appointment.status != "Approved":
+        flash("The consultation is available only for approved appointments.")
+        return redirect(
+            url_for("my_appointments")
+            if is_patient
+            else url_for("doctor_dashboard")
+        )
+
+    # Find or create consultation record
+    consultation = Consultation.query.filter_by(
+        appointment_id=appointment.appointment_id
+    ).first()
+
+    if not consultation:
+
+        consultation = Consultation(
+            appointment_id=appointment.appointment_id,
+            status="Scheduled"
+        )
+
+        db.session.add(consultation)
+        db.session.commit()
+
+    return render_template(
+        "consultation_room.html",
+        appointment=appointment,
+        consultation=consultation,
+        is_patient=is_patient
+    )
+
+
+# ================= PATIENT EMOTION ANALYSIS CONSENT =================
+
+@app.route(
+    "/consultation/<int:appointment_id>/emotion-consent",
+    methods=["POST"]
+)
+@patient_required
+def consultation_consent(appointment_id):
+
+    appointment = Appointment.query.get_or_404(appointment_id)
+
+    # Verify appointment ownership
+    if appointment.patient_email != session["patient_email"]:
+        abort(403)
+
+    if appointment.status != "Approved":
+        flash("Consent can only be updated for approved appointments.")
+        return redirect(url_for("my_appointments"))
+
+    consultation = Consultation.query.filter_by(
+        appointment_id=appointment.appointment_id
+    ).first()
+
+    if not consultation:
+
+        consultation = Consultation(
+            appointment_id=appointment.appointment_id,
+            status="Scheduled"
+        )
+
+        db.session.add(consultation)
+
+    consent = request.form.get("emotion_consent") == "yes"
+
+    consultation.emotion_consent = consent
+
+    consultation.consent_given_at = (
+        datetime.utcnow() if consent else None
+    )
+
+    db.session.commit()
+
+    if consent:
+        flash("Facial-expression analysis consent enabled.", "success")
+    else:
+        flash("Facial-expression analysis consent declined or withdrawn.", "info")
+
+    return redirect(
+        url_for(
+            "consultation_room",
+            appointment_id=appointment.appointment_id
+        )
+    )
+
 
 # ================= PATIENT CANCEL APPOINTMENT =================
 
@@ -855,9 +1025,10 @@ def admin_approve_appointment(id):
         return redirect(url_for("all_appointments"))
 
     appointment.status = "Approved"
+    create_consultation(appointment)
     db.session.commit()
 
-    flash("Appointment approved successfully!", "success")
+    flash("Appointment approved successfully! A consultation room has been scheduled.", "success")
 
     return redirect(url_for("all_appointments"))
 
@@ -1262,6 +1433,394 @@ def logout():
     flash("Logged out successfully!")
     return redirect(url_for("home"))
 
+# ================= VIDEO CONSULTATION SOCKET SIGNALING =================
+
+def get_authorized_consultation(appointment_id):
+    """
+    Return an approved appointment only for its assigned patient
+    or approved doctor.
+    """
+
+    appointment = db.session.get(Appointment, appointment_id)
+
+    if not appointment or appointment.status != "Approved":
+        return None
+
+    patient_email = session.get("patient_email")
+    doctor_email = session.get("doctor_email")
+
+    # Patient authorization
+    if patient_email:
+        if appointment.patient_email == patient_email:
+            return appointment
+
+    # Doctor authorization
+    if doctor_email:
+        doctor = Doctor.query.filter_by(
+            email=doctor_email
+        ).first()
+
+        if (
+            doctor
+            and doctor.status == "Approved"
+            and appointment.doctor_name == doctor.doctor_name
+        ):
+            return appointment
+
+    return None
+
+
+def is_socket_participant(appointment_id):
+    """Check whether this socket has joined this consultation."""
+
+    return (
+        socket_consultation_map.get(request.sid) == appointment_id
+    )
+
+
+def remove_socket_from_consultation(sid, notify=True):
+    """Remove a socket from its consultation and notify the other participant."""
+
+    with consultation_room_lock:
+
+        appointment_id = socket_consultation_map.pop(sid, None)
+
+        if appointment_id is None:
+            return
+
+        participants = consultation_participants.get(
+            appointment_id,
+            set()
+        )
+
+        participants.discard(sid)
+
+        if not participants:
+            consultation_participants.pop(
+                appointment_id,
+                None
+            )
+
+        else:
+            consultation_participants[appointment_id] = participants
+
+    if notify:
+        socketio.emit(
+            "participant_left",
+            {"appointment_id": appointment_id},
+            to=f"consultation-{appointment_id}",
+            skip_sid=sid
+        )
+
+    # The socket leaves its signaling room.
+    leave_room(f"consultation-{appointment_id}", sid=sid)
+
+
+@socketio.on("join_consultation")
+def socket_join_consultation(data):
+
+    """Authorize a participant and add them to a consultation room."""
+
+    try:
+        appointment_id = int(
+            (data or {}).get("appointment_id")
+        )
+
+    except (TypeError, ValueError):
+        emit(
+            "consultation_error",
+            {"message": "Invalid appointment ID."}
+        )
+        return
+
+    appointment = get_authorized_consultation(
+        appointment_id
+    )
+
+    if appointment is None:
+        emit(
+            "consultation_error",
+            {
+                "message":
+                "You are not authorized to join this consultation."
+            }
+        )
+        return
+
+    sid = request.sid
+    room = f"consultation-{appointment_id}"
+
+    with consultation_room_lock:
+
+        # Prevent one socket from joining multiple consultation rooms.
+        existing_appointment = socket_consultation_map.get(sid)
+
+        if existing_appointment is not None:
+
+            if existing_appointment == appointment_id:
+                emit(
+                    "consultation_joined",
+                    {
+                        "appointment_id": appointment_id,
+                        "message": "Already connected to this consultation."
+                    }
+                )
+                return
+
+            emit(
+                "consultation_error",
+                {
+                    "message":
+                    "You are already connected to another consultation."
+                }
+            )
+            return
+
+        participants = consultation_participants.setdefault(
+            appointment_id,
+            set()
+        )
+
+        # Only one patient and one doctor should join.
+        if len(participants) >= 2:
+
+            emit(
+                "consultation_error",
+                {
+                    "message":
+                    "This consultation already has two participants."
+                }
+            )
+
+            return
+
+        participants.add(sid)
+
+        socket_consultation_map[sid] = appointment_id
+
+        participant_count = len(participants)
+
+    join_room(room)
+
+    emit(
+        "consultation_joined",
+        {
+            "appointment_id": appointment_id,
+            "message": "Connected to the consultation signaling room.",
+            "participant_count": participant_count
+        }
+    )
+
+    # Important:
+    # Only the participant who was already in the room receives
+    # participant_joined. The newly joined participant does not.
+    #
+    # This makes the existing participant the initial offer creator.
+    if participant_count == 2:
+
+        emit(
+            "participant_joined",
+            {
+                "appointment_id": appointment_id
+            },
+            to=room,
+            skip_sid=sid
+        )
+
+
+@socketio.on("webrtc_offer")
+def socket_webrtc_offer(data):
+
+    """Relay a valid WebRTC offer to the other authorized participant."""
+
+    data = data or {}
+
+    try:
+        appointment_id = int(data.get("appointment_id"))
+
+    except (TypeError, ValueError):
+        emit(
+            "consultation_error",
+            {"message": "Invalid appointment ID."}
+        )
+        return
+
+    if get_authorized_consultation(appointment_id) is None:
+        emit(
+            "consultation_error",
+            {"message": "You are not authorized for this consultation."}
+        )
+        return
+
+    if not is_socket_participant(appointment_id):
+        emit(
+            "consultation_error",
+            {"message": "Join the consultation before sending an offer."}
+        )
+        return
+
+    offer = data.get("offer")
+
+    if (
+        not isinstance(offer, dict)
+        or offer.get("type") != "offer"
+        or not isinstance(offer.get("sdp"), str)
+        or len(offer.get("sdp")) > 200000
+    ):
+        emit(
+            "consultation_error",
+            {"message": "Invalid WebRTC offer."}
+        )
+        return
+
+    emit(
+        "webrtc_offer",
+        {"offer": offer},
+        to=f"consultation-{appointment_id}",
+        skip_sid=request.sid
+    )
+
+
+@socketio.on("webrtc_answer")
+def socket_webrtc_answer(data):
+
+    """Relay a valid WebRTC answer to the other authorized participant."""
+
+    data = data or {}
+
+    try:
+        appointment_id = int(data.get("appointment_id"))
+
+    except (TypeError, ValueError):
+        emit(
+            "consultation_error",
+            {"message": "Invalid appointment ID."}
+        )
+        return
+
+    if get_authorized_consultation(appointment_id) is None:
+        emit(
+            "consultation_error",
+            {"message": "You are not authorized for this consultation."}
+        )
+        return
+
+    if not is_socket_participant(appointment_id):
+        emit(
+            "consultation_error",
+            {"message": "Join the consultation before sending an answer."}
+        )
+        return
+
+    answer = data.get("answer")
+
+    if (
+        not isinstance(answer, dict)
+        or answer.get("type") != "answer"
+        or not isinstance(answer.get("sdp"), str)
+        or len(answer.get("sdp")) > 200000
+    ):
+        emit(
+            "consultation_error",
+            {"message": "Invalid WebRTC answer."}
+        )
+        return
+
+    emit(
+        "webrtc_answer",
+        {"answer": answer},
+        to=f"consultation-{appointment_id}",
+        skip_sid=request.sid
+    )
+
+
+@socketio.on("webrtc_ice_candidate")
+def socket_webrtc_ice_candidate(data):
+
+    """Relay valid ICE candidates between authorized participants."""
+
+    data = data or {}
+
+    try:
+        appointment_id = int(data.get("appointment_id"))
+
+    except (TypeError, ValueError):
+        emit(
+            "consultation_error",
+            {"message": "Invalid appointment ID."}
+        )
+        return
+
+    if get_authorized_consultation(appointment_id) is None:
+        emit(
+            "consultation_error",
+            {"message": "You are not authorized for this consultation."}
+        )
+        return
+
+    if not is_socket_participant(appointment_id):
+        emit(
+            "consultation_error",
+            {"message": "Join the consultation before sending ICE candidates."}
+        )
+        return
+
+    candidate = data.get("candidate")
+
+    if (
+        not isinstance(candidate, dict)
+        or not isinstance(candidate.get("candidate"), str)
+        or len(candidate.get("candidate")) > 10000
+    ):
+        emit(
+            "consultation_error",
+            {"message": "Invalid ICE candidate."}
+        )
+        return
+
+    emit(
+        "webrtc_ice_candidate",
+        {"candidate": candidate},
+        to=f"consultation-{appointment_id}",
+        skip_sid=request.sid
+    )
+
+
+@socketio.on("leave_consultation")
+def socket_leave_consultation(data):
+
+    """Allow a participant to leave the consultation."""
+
+    try:
+        appointment_id = int(
+            (data or {}).get("appointment_id")
+        )
+
+    except (TypeError, ValueError):
+        return
+
+    if not is_socket_participant(appointment_id):
+        return
+
+    remove_socket_from_consultation(
+        request.sid,
+        notify=True
+    )
+
+
+@socketio.on("disconnect")
+def socket_disconnect():
+
+    """Clean up consultation membership when a browser disconnects."""
+
+    remove_socket_from_consultation(
+        request.sid,
+        notify=True
+    )
+
+
+# ================= END VIDEO CONSULTATION SOCKET SIGNALING =================
+
 
 # ================= MAIN =================
 
@@ -1270,4 +1829,4 @@ if __name__ == "__main__":
     with app.app_context():
         db.create_all()
 
-    app.run(debug=True)
+    socketio.run(app, debug=True, allow_unsafe_werkzeug=True)

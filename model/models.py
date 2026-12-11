@@ -1,5 +1,8 @@
+
 from extensions import db
 from datetime import datetime
+import uuid
+
 
 # -------------------- PATIENT TABLE --------------------
 
@@ -79,11 +82,13 @@ class Doctor(db.Model):
     password = db.Column(db.String(100), nullable=False)
 
     phone = db.Column(db.String(15))
+
     status = db.Column(
         db.String(20),
         nullable=False,
         default="Pending"
     )
+
 
 # -------------------- PRESCRIPTION TABLE --------------------
 
@@ -104,6 +109,108 @@ class Prescription(db.Model):
     notes = db.Column(db.Text)
 
     prescription_date = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+
+# -------------------- VIDEO CONSULTATION TABLE --------------------
+
+class Consultation(db.Model):
+
+    __tablename__ = "consultation"
+
+    consultation_id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    appointment_id = db.Column(
+        db.Integer,
+        db.ForeignKey("appointment.appointment_id"),
+        unique=True,
+        nullable=False
+    )
+
+    room_id = db.Column(
+        db.String(100),
+        unique=True,
+        nullable=False,
+        default=lambda: str(uuid.uuid4())
+    )
+
+    status = db.Column(
+        db.String(20),
+        nullable=False,
+        default="Scheduled"
+    )
+
+    # Patient must explicitly provide consent
+    emotion_consent = db.Column(
+        db.Boolean,
+        nullable=False,
+        default=False
+    )
+
+    consent_given_at = db.Column(db.DateTime)
+
+    started_at = db.Column(db.DateTime)
+
+    ended_at = db.Column(db.DateTime)
+
+    doctor_notes = db.Column(db.Text)
+
+    report_summary = db.Column(db.Text)
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow
+    )
+
+    appointment = db.relationship(
+        "Appointment",
+        backref=db.backref(
+            "consultation",
+            uselist=False
+        )
+    )
+
+    emotion_records = db.relationship(
+        "EmotionRecord",
+        backref="consultation",
+        cascade="all, delete-orphan",
+        lazy=True
+    )
+
+
+# -------------------- EMOTION RECORD TABLE --------------------
+
+class EmotionRecord(db.Model):
+
+    __tablename__ = "emotion_record"
+
+    emotion_id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    consultation_id = db.Column(
+        db.Integer,
+        db.ForeignKey("consultation.consultation_id"),
+        nullable=False
+    )
+
+    expression = db.Column(
+        db.String(50),
+        nullable=False
+    )
+
+    confidence = db.Column(
+        db.Float,
+        nullable=False
+    )
+
+    recorded_at = db.Column(
         db.DateTime,
         default=datetime.utcnow
     )

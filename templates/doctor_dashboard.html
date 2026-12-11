@@ -429,23 +429,36 @@
 
                                 </form>
 
-                            {% elif a.status == "Approved" %}
+                           
+{% elif a.status == "Approved" %}
 
-                                <a href="{{ url_for('doctor_view_patient', id=a.appointment_id) }}"
-                                   class="btn btn-info btn-sm text-white mb-1">
+    <!-- View Patient -->
+    <a href="{{ url_for('doctor_view_patient', id=a.appointment_id) }}"
+       class="btn btn-info btn-sm text-white mb-1">
 
-                                    <i class="bi bi-person me-1"></i>
-                                    View Patient
+        <i class="bi bi-person me-1"></i>
+        View Patient
 
-                                </a>
+    </a>
 
-                                <a href="{{ url_for('write_prescription', id=a.appointment_id) }}"
-                                   class="btn btn-primary btn-sm mb-1">
+    <!-- Prescription -->
+    <a href="{{ url_for('write_prescription', id=a.appointment_id) }}"
+       class="btn btn-primary btn-sm mb-1">
 
-                                    <i class="bi bi-file-earmark-medical me-1"></i>
-                                    Prescription
+        <i class="bi bi-file-earmark-medical me-1"></i>
+        Prescription
 
-                                </a>
+    </a>
+
+    <!-- Video Consultation -->
+    <a href="{{ url_for('consultation_room', appointment_id=a.appointment_id) }}"
+       class="btn btn-success btn-sm mb-1">
+
+        <i class="bi bi-camera-video-fill me-1"></i>
+        Join Consultation
+
+    </a>
+
 
                             {% else %}
 

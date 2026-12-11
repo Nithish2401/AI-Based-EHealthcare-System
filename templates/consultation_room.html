@@ -1,0 +1,545 @@
+
+{% extends "base.html" %}
+
+{% block title %}Video Consultation{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5">
+
+    <div class="card shadow border-0">
+
+        <div class="card-header bg-primary text-white p-3">
+            <h3 class="mb-0">
+                <i class="bi bi-camera-video"></i>
+                Video Consultation
+            </h3>
+        </div>
+
+        <div class="card-body p-4">
+
+            <h5 class="text-primary mb-3">Appointment Details</h5>
+
+            <p><strong>Appointment ID:</strong>
+                {{ appointment.appointment_id }}</p>
+
+            <p><strong>Doctor:</strong>
+                {{ appointment.doctor_name }}</p>
+
+            <p><strong>Date:</strong>
+                {{ appointment.appointment_date }}</p>
+
+            <p><strong>Time:</strong>
+                {{ appointment.appointment_time }}</p>
+
+            <p><strong>Status:</strong>
+                <span class="badge bg-success">
+                    {{ appointment.status }}
+                </span>
+            </p>
+
+            <hr>
+
+            <h5 class="text-primary mb-3">Live Video Consultation</h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <div class="card bg-light border-0 p-2">
+                        <h6 class="text-center">My Camera</h6>
+                        <video id="localVideo"
+                               autoplay
+                               muted
+                               playsinline
+                               class="w-100 rounded"
+                               style="background:#172b40; min-height:230px;">
+                        </video>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card bg-light border-0 p-2">
+                        <h6 class="text-center">
+                            {{ "Doctor" if is_patient else "Patient" }}
+                        </h6>
+                        <video id="remoteVideo"
+                               autoplay
+                               playsinline
+                               class="w-100 rounded"
+                               style="background:#172b40; min-height:230px;">
+                        </video>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="text-center mt-4">
+
+                <p id="callStatus" class="text-muted">
+                    Waiting to start consultation.
+                </p>
+
+                <button id="startCall" class="btn btn-success">
+                    <i class="bi bi-camera-video me-1"></i>
+                    Start Call
+                </button>
+
+                <button id="toggleMic"
+                        class="btn btn-secondary"
+                        disabled>
+                    <i class="bi bi-mic"></i>
+                    Mute
+                </button>
+
+                <button id="toggleCamera"
+                        class="btn btn-secondary"
+                        disabled>
+                    <i class="bi bi-camera-video"></i>
+                    Turn Camera Off
+                </button>
+
+                <button id="endCall"
+                        class="btn btn-danger"
+                        disabled>
+                    <i class="bi bi-telephone-x"></i>
+                    End Call
+                </button>
+
+            </div>
+
+            <hr>
+
+            <h5 class="text-primary mb-3">
+                Facial-Expression Analysis
+            </h5>
+
+            {% if is_patient %}
+
+                <div class="alert alert-info">
+                    This feature is optional. You can choose whether
+                    to allow facial-expression analysis.
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('consultation_consent',
+                      appointment_id=appointment.appointment_id) }}">
+
+                    <div class="form-check mb-3">
+
+                        <input class="form-check-input"
+                               type="checkbox"
+                               name="emotion_consent"
+                               value="yes"
+                               id="emotionConsent"
+                               {% if consultation.emotion_consent %}
+                               checked
+                               {% endif %}>
+
+                        <label class="form-check-label"
+                               for="emotionConsent">
+                            I voluntarily consent to optional
+                            facial-expression analysis.
+                        </label>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Save Consent Preference
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                {% if consultation.emotion_consent %}
+
+                    <div class="alert alert-success">
+                        Patient has enabled optional
+                        facial-expression analysis.
+                    </div>
+
+                {% else %}
+
+                    <div class="alert alert-secondary">
+                        Patient has not consented to
+                        facial-expression analysis.
+                    </div>
+
+                {% endif %}
+
+            {% endif %}
+
+            <div class="alert alert-warning mt-4">
+                Facial-expression estimates do not establish a
+                person's actual feelings and are not medical diagnoses.
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+<script>
+
+const appointmentId = {{ appointment.appointment_id | tojson }};
+
+const localVideo = document.getElementById("localVideo");
+const remoteVideo = document.getElementById("remoteVideo");
+
+const startButton = document.getElementById("startCall");
+const micButton = document.getElementById("toggleMic");
+const cameraButton = document.getElementById("toggleCamera");
+const endButton = document.getElementById("endCall");
+const callStatus = document.getElementById("callStatus");
+
+const socket = io();
+
+let localStream = null;
+let peerConnection = null;
+let joinedRoom = false;
+
+let micEnabled = true;
+let cameraEnabled = true;
+
+let pendingCandidates = [];
+
+const configuration = {
+    iceServers: [
+        {
+            urls: "stun:stun.l.google.com:19302"
+        }
+    ]
+};
+
+function updateStatus(message) {
+    callStatus.textContent = message;
+}
+
+function createPeerConnection() {
+
+    if (peerConnection) {
+        return peerConnection;
+    }
+
+    peerConnection = new RTCPeerConnection(configuration);
+
+    localStream.getTracks().forEach(track => {
+        peerConnection.addTrack(track, localStream);
+    });
+
+    peerConnection.ontrack = event => {
+        remoteVideo.srcObject = event.streams[0];
+        updateStatus("Video connection established.");
+    };
+
+    peerConnection.onicecandidate = event => {
+
+        if (event.candidate) {
+
+            socket.emit("webrtc_ice_candidate", {
+                appointment_id: appointmentId,
+                candidate: event.candidate.toJSON()
+            });
+
+        }
+
+    };
+
+    peerConnection.onconnectionstatechange = () => {
+
+        if (!peerConnection) return;
+
+        if (peerConnection.connectionState === "connected") {
+            updateStatus("Doctor and patient are connected.");
+        }
+
+        if (peerConnection.connectionState === "failed") {
+            updateStatus("Connection failed. Please try again.");
+        }
+
+        if (peerConnection.connectionState === "disconnected") {
+            updateStatus("Other participant disconnected.");
+        }
+
+    };
+
+    return peerConnection;
+}
+
+async function addPendingCandidates() {
+
+    if (!peerConnection || !peerConnection.remoteDescription) {
+        return;
+    }
+
+    for (const candidate of pendingCandidates) {
+
+        await peerConnection.addIceCandidate(
+            new RTCIceCandidate(candidate)
+        );
+
+    }
+
+    pendingCandidates = [];
+}
+
+startButton.addEventListener("click", async () => {
+
+    try {
+
+        startButton.disabled = true;
+        updateStatus("Requesting camera and microphone permission...");
+
+        localStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: true
+        });
+
+        localVideo.srcObject = localStream;
+
+        createPeerConnection();
+
+        socket.emit("join_consultation", {
+            appointment_id: appointmentId
+        });
+
+    } catch (error) {
+
+        console.error(error);
+
+        updateStatus(
+            "Camera or microphone access failed: " + error.message
+        );
+
+        startButton.disabled = false;
+
+    }
+
+});
+
+socket.on("consultation_joined", () => {
+
+    joinedRoom = true;
+
+    updateStatus(
+        "Connected to consultation room. Waiting for the other participant."
+    );
+
+    micButton.disabled = false;
+    cameraButton.disabled = false;
+    endButton.disabled = false;
+
+});
+
+socket.on("participant_joined", async () => {
+
+    try {
+
+        updateStatus("Other participant joined. Connecting video...");
+
+        const pc = createPeerConnection();
+
+        const offer = await pc.createOffer();
+
+        await pc.setLocalDescription(offer);
+
+        socket.emit("webrtc_offer", {
+            appointment_id: appointmentId,
+            offer: pc.localDescription.toJSON()
+        });
+
+    } catch (error) {
+
+        console.error(error);
+        updateStatus("Unable to create video connection.");
+
+    }
+
+});
+
+socket.on("webrtc_offer", async data => {
+
+    try {
+
+        const pc = createPeerConnection();
+
+        await pc.setRemoteDescription(
+            new RTCSessionDescription(data.offer)
+        );
+
+        await addPendingCandidates();
+
+        const answer = await pc.createAnswer();
+
+        await pc.setLocalDescription(answer);
+
+        socket.emit("webrtc_answer", {
+            appointment_id: appointmentId,
+            answer: pc.localDescription.toJSON()
+        });
+
+    } catch (error) {
+
+        console.error(error);
+        updateStatus("Unable to receive video connection.");
+
+    }
+
+});
+
+socket.on("webrtc_answer", async data => {
+
+    try {
+
+        if (!peerConnection) return;
+
+        await peerConnection.setRemoteDescription(
+            new RTCSessionDescription(data.answer)
+        );
+
+        await addPendingCandidates();
+
+    } catch (error) {
+
+        console.error(error);
+        updateStatus("Unable to complete video connection.");
+
+    }
+
+});
+
+socket.on("webrtc_ice_candidate", async data => {
+
+    try {
+
+        if (!peerConnection || !peerConnection.remoteDescription) {
+
+            pendingCandidates.push(data.candidate);
+
+        } else {
+
+            await peerConnection.addIceCandidate(
+                new RTCIceCandidate(data.candidate)
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error("ICE candidate error:", error);
+
+    }
+
+});
+
+socket.on("consultation_error", data => {
+
+    updateStatus(data.message || "Consultation connection error.");
+
+    startButton.disabled = false;
+
+});
+
+socket.on("participant_left", () => {
+
+    remoteVideo.srcObject = null;
+
+    updateStatus("The other participant has left the consultation.");
+
+});
+
+micButton.addEventListener("click", () => {
+
+    if (!localStream) return;
+
+    micEnabled = !micEnabled;
+
+    localStream.getAudioTracks().forEach(track => {
+        track.enabled = micEnabled;
+    });
+
+    micButton.innerHTML = micEnabled
+        ? '<i class="bi bi-mic"></i> Mute'
+        : '<i class="bi bi-mic-mute"></i> Unmute';
+
+});
+
+cameraButton.addEventListener("click", () => {
+
+    if (!localStream) return;
+
+    cameraEnabled = !cameraEnabled;
+
+    localStream.getVideoTracks().forEach(track => {
+        track.enabled = cameraEnabled;
+    });
+
+    cameraButton.innerHTML = cameraEnabled
+        ? '<i class="bi bi-camera-video"></i> Turn Camera Off'
+        : '<i class="bi bi-camera-video-off"></i> Turn Camera On';
+
+});
+
+function endConsultation() {
+
+    if (joinedRoom) {
+
+        socket.emit("leave_consultation", {
+            appointment_id: appointmentId
+        });
+
+    }
+
+    if (peerConnection) {
+
+        peerConnection.close();
+        peerConnection = null;
+
+    }
+
+    if (localStream) {
+
+        localStream.getTracks().forEach(track => track.stop());
+        localStream = null;
+
+    }
+
+    localVideo.srcObject = null;
+    remoteVideo.srcObject = null;
+
+    pendingCandidates = [];
+    joinedRoom = false;
+
+    micEnabled = true;
+    cameraEnabled = true;
+
+    startButton.disabled = false;
+    micButton.disabled = true;
+    cameraButton.disabled = true;
+    endButton.disabled = true;
+
+    micButton.innerHTML = '<i class="bi bi-mic"></i> Mute';
+
+    cameraButton.innerHTML =
+        '<i class="bi bi-camera-video"></i> Turn Camera Off';
+
+    updateStatus("Consultation ended.");
+
+}
+
+endButton.addEventListener("click", endConsultation);
+
+window.addEventListener("beforeunload", () => {
+
+    if (joinedRoom) {
+        socket.emit("leave_consultation", {
+            appointment_id: appointmentId
+        });
+    }
+
+});
+
+</script>
+
+{% endblock %}

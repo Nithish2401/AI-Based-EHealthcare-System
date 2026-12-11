@@ -333,43 +333,53 @@
 
                         </td>
 
-                        <!-- Action -->
-                        <td>
+                        
+<!-- Action -->
+<td>
 
-                            {% if appointment.status == "Pending" %}
+    {% if appointment.status == "Pending" %}
 
-                                <form method="POST"
-                                      action="{{ url_for('cancel_my_appointment', id=appointment.appointment_id) }}"
-                                      onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+        <form method="POST"
+              action="{{ url_for('cancel_my_appointment', id=appointment.appointment_id) }}"
+              onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
 
-                                    <button type="submit" class="cancel-btn">
+            <button type="submit" class="cancel-btn">
 
-                                        <i class="bi bi-x-circle me-1"></i>
-                                        Cancel
+                <i class="bi bi-x-circle me-1"></i>
+                Cancel
 
-                                    </button>
+            </button>
 
-                                </form>
+        </form>
 
-                            {% elif appointment.status == "Cancelled" %}
+    {% elif appointment.status == "Approved" %}
 
-                                <span class="no-action">
-                                    Cancelled
-                                </span>
+        <a href="{{ url_for('consultation_room',
+                   appointment_id=appointment.appointment_id) }}"
+           class="btn btn-success btn-sm"
+           style="border-radius: 9px; font-weight: 650; white-space: nowrap;">
 
-                            {% else %}
+            <i class="bi bi-camera-video me-1"></i>
+            Join Consultation
 
-                                <span class="no-action">
-                                    No action
-                                </span>
+        </a>
 
-                            {% endif %}
+    {% elif appointment.status == "Cancelled" %}
 
-                        </td>
+        <span class="no-action">
+            Cancelled
+        </span>
 
-                    </tr>
+    {% else %}
 
-                {% else %}
+        <span class="no-action">
+            No action
+        </span>
+
+    {% endif %}
+
+</td>
+
 
                     <tr>
                         <td colspan="7" class="empty-state">
